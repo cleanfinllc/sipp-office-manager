@@ -1,0 +1,13 @@
+{
+  "_note": "Company profile configuration - used for email signatures, branding, and contact information",
+  
+  "company_name": "CHANGE_ME LLC",
+  "company_short": "CHANGE_ME",
+  "admin_name": "CHANGE_ME",
+  "admin_email": "CHANGE_ME@example.com",
+  "admin_phone": "+1 (555) 0100",
+  "company_address": "123 Example Street, Suite 100, Example City, CA 90001",
+  "timezone": "America/New_York",
+  "industry": "solar_ppa",
+  "monitoring_system": "alsoenergy"
+}

@@ -1,0 +1,213 @@
+{
+  "_note": "Physical sites per entity - maps monitoring system site names to entities",
+  "sites": [
+    {
+      "id": "site_001",
+      "entity_id": "entity_001",
+      "display_name": "CHANGE_ME Site 01",
+      "monitoring_system_name": "CHANGE_ME Site 01",
+      "system_kw_dc": 300.0,
+      "inverter_count": 4
+    },
+    {
+      "id": "site_002",
+      "entity_id": "entity_001",
+      "display_name": "CHANGE_ME Site 02",
+      "monitoring_system_name": "CHANGE_ME Site 02",
+      "system_kw_dc": 300.0,
+      "inverter_count": 4
+    },
+    {
+      "id": "site_003",
+      "entity_id": "entity_001",
+      "display_name": "CHANGE_ME Site 03",
+      "monitoring_system_name": "CHANGE_ME Site 03",
+      "system_kw_dc": 300.0,
+      "inverter_count": 4
+    },
+    {
+      "id": "site_004",
+      "entity_id": "entity_001",
+      "display_name": "CHANGE_ME Site 04",
+      "monitoring_system_name": "CHANGE_ME Site 04",
+      "system_kw_dc": 300.0,
+      "inverter_count": 4
+    },
+    {
+      "id": "site_005",
+      "entity_id": "entity_002",
+      "display_name": "CHANGE_ME Site 05",
+      "monitoring_system_name": "CHANGE_ME Site 05",
+      "system_kw_dc": 260.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_006",
+      "entity_id": "entity_002",
+      "display_name": "CHANGE_ME Site 06",
+      "monitoring_system_name": "CHANGE_ME Site 06",
+      "system_kw_dc": 260.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_007",
+      "entity_id": "entity_002",
+      "display_name": "CHANGE_ME Site 07",
+      "monitoring_system_name": "CHANGE_ME Site 07",
+      "system_kw_dc": 260.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_008",
+      "entity_id": "entity_002",
+      "display_name": "CHANGE_ME Site 08",
+      "monitoring_system_name": "CHANGE_ME Site 08",
+      "system_kw_dc": 260.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_009",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 09",
+      "monitoring_system_name": "CHANGE_ME Site 09",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_010",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 10",
+      "monitoring_system_name": "CHANGE_ME Site 10",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_011",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 11",
+      "monitoring_system_name": "CHANGE_ME Site 11",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_012",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 12",
+      "monitoring_system_name": "CHANGE_ME Site 12",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_013",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 13",
+      "monitoring_system_name": "CHANGE_ME Site 13",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_014",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 14",
+      "monitoring_system_name": "CHANGE_ME Site 14",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_015",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 15",
+      "monitoring_system_name": "CHANGE_ME Site 15",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_016",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 16",
+      "monitoring_system_name": "CHANGE_ME Site 16",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_017",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 17",
+      "monitoring_system_name": "CHANGE_ME Site 17",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_018",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 18",
+      "monitoring_system_name": "CHANGE_ME Site 18",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_019",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 19",
+      "monitoring_system_name": "CHANGE_ME Site 19",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_020",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 20",
+      "monitoring_system_name": "CHANGE_ME Site 20",
+      "system_kw_dc": 240.0,
+      "inverter_count": 5
+    },
+    {
+      "id": "site_021",
+      "entity_id": "entity_004",
+      "display_name": "CHANGE_ME Site 21",
+      "monitoring_system_name": "CHANGE_ME Site 21",
+      "system_kw_dc": 275.0,
+      "inverter_count": 2
+    },
+    {
+      "id": "site_022",
+      "entity_id": "entity_004",
+      "display_name": "CHANGE_ME Site 22",
+      "monitoring_system_name": "CHANGE_ME Site 22",
+      "system_kw_dc": 275.0,
+      "inverter_count": 2
+    },
+    {
+      "id": "site_023",
+      "entity_id": "entity_005",
+      "display_name": "CHANGE_ME Site 23",
+      "monitoring_system_name": "CHANGE_ME Site 23",
+      "system_kw_dc": 1900.0,
+      "inverter_count": 1
+    },
+    {
+      "id": "site_024",
+      "entity_id": "entity_006",
+      "display_name": "CHANGE_ME Site 24",
+      "monitoring_system_name": "CHANGE_ME Site 24",
+      "system_kw_dc": 210.0,
+      "inverter_count": 1
+    },
+    {
+      "id": "site_025",
+      "entity_id": "entity_007",
+      "display_name": "CHANGE_ME Site 25",
+      "monitoring_system_name": "CHANGE_ME Site 25",
+      "system_kw_dc": 480.0,
+      "inverter_count": 1
+    },
+    {
+      "id": "site_026",
+      "entity_id": "entity_008",
+      "display_name": "CHANGE_ME Site 26",
+      "monitoring_system_name": "CHANGE_ME Site 26",
+      "system_kw_dc": 1100.0,
+      "inverter_count": 1
+    }
+  ]
+}

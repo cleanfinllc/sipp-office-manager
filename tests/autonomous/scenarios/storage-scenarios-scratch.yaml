@@ -1,0 +1,34 @@
+id: storage-scenarios-scratch
+title: Storage — scratch scenario create → list (POST /api/storage/scenarios)
+risk: writes_scratch
+tab: storage
+# NAMED OPT-IN REQUIRED — this scenario cannot clean up after itself.
+#
+# The writes_scratch tier is justified in docs/internal/CLINE_PROMPT_AUTONOMOUS_TEST.md by
+# "a scratch BESS scenario the scenario's cleanup deletes". There is no DELETE
+# route: dashboard/blueprints/om.py exposes /api/storage/scenarios as GET and
+# POST only, and probe.py's allowlist carries no DELETE entry. So every run
+# leaves a permanent row in production `bess_scenarios` — and the convergence
+# loop re-runs the corpus up to MAX_LOOPS times, so an unattended session
+# leaves up to three.
+#
+# Until a delete path exists this scenario runs only when the operator names it:
+#   python3 -m tests.autonomous.orchestrator --scenario storage-scenarios-scratch
+# with probe.py --allow-writes. It is excluded from a default corpus run.
+opt_in: true
+steps:
+  - navigate to the dashboard root and dismiss the splash overlay
+  - open the storage tab, then the scenarios sub-tab
+  - read the existing registry via GET /api/storage/scenarios (read-only)
+  - only with a named opt-in, create one scratch scenario via
+    POST /api/storage/scenarios and confirm it lists
+assertions:
+  - "the registry renders (empty state is acceptable)"
+  - "with the opt-in, the scratch scenario appears in the registry after creation"
+  - "no console errors other than the known-benign allowlist"
+telemetry:
+  - path: /api/storage/scenarios
+    expect_status: 200
+    note: the POST leg requires probe.py --allow-writes AND the named opt-in; the
+          row it creates is PERMANENT — record its id and remove it by hand
+cleanup: none — no DELETE route exists; the created row must be removed manually

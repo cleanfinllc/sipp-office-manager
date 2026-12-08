@@ -1,0 +1,15 @@
+name: sipp-aws
+runtime:
+  name: python
+  options:
+    # Local venv that has pulumi_aws installed (.w10venv at repo root).
+    # Operator-specific; point this at whatever venv holds the SDK.
+    virtualenv: ../../.w10venv
+description: SIPP Office Manager — AWS infrastructure
+
+# Config defaults are declared in __main__.py via config.get(..., default);
+# stack-specific values live in Pulumi.{stack}.yaml (see Pulumi.example.yaml).
+# NB: a top-level `config:` schema block with type:/default: is only valid in a
+# Pulumi.template.yaml. The previous file declared one and Pulumi could not load
+# the project at all (defect 1, W12 handover) — verified 2026-08-13 with
+# `pulumi -C infra/aws stack ls` failing on the `sipp:alertSnsArn` schema entry.

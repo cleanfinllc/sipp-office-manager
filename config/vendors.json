@@ -1,0 +1,18 @@
+{
+  "_note": "O&M vendor contacts and site assignments",
+  "_site_assignments_note": "site_assignments accepts either (a) individual site_id values, or (b) an entity_id to cover all sites in that LLC. Mix and match is fine. Leave empty [] if vendor is portfolio-wide or not a field dispatch vendor.",
+
+  "vendors": [
+    {
+      "id": "vendor_001",
+      "company_name": "CHANGE_ME O&M Services",
+      "contact_name": "CHANGE_ME",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "CHANGE_ME",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": ["entity_001"],
+      "primary_for_entity_ids": []
+    }
+  ]
+}

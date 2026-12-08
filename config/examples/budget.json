@@ -1,0 +1,17 @@
+{
+  "_comment": "Annual budget seed per LLC/SPV. Line items: om, insurance, admin, property_tax, major_maint, debt_service",
+  "budgets": [
+    {
+      "project_co": "Example LLC",
+      "budget_year": 2026,
+      "line_items": [
+        {"line_item": "om", "annual_amount": 50000, "notes": "O&M contracts"},
+        {"line_item": "insurance", "annual_amount": 25000},
+        {"line_item": "admin", "annual_amount": 15000},
+        {"line_item": "property_tax", "annual_amount": 8000},
+        {"line_item": "major_maint", "annual_amount": 10000},
+        {"line_item": "debt_service", "annual_amount": 120000}
+      ]
+    }
+  ]
+}

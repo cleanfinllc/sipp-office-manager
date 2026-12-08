@@ -1,0 +1,19 @@
+{
+  "_comment": "Incentive program templates for BESS sizing",
+  "programs": [
+    {
+      "name": "SGIP",
+      "type": "capacity",
+      "incentive_per_kwh": 1000,
+      "max_capacity_kwh": 4000,
+      "requirements": {"min_soh_pct": 70, "warranty_years": 10}
+    },
+    {
+      "name": "ITC_Storage",
+      "type": "tax_credit",
+      "credit_pct": 30,
+      "min_capacity_kwh": 5,
+      "requirements": {"domestic_content": false}
+    }
+  ]
+}

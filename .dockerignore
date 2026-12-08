@@ -1,0 +1,134 @@
+# =============================================================================
+# .dockerignore — Exclude from Docker build context
+# =============================================================================
+
+# Version control
+.git/
+.gitignore
+
+# IDE / editor
+.vscode/
+.idea/
+.claude/
+.clinerules
+
+# Credentials — NEVER ship in images
+credentials/
+# The monitoring token SEED (core/providers/monitoring/local_overlay.SEED_FILE)
+# is a workstation convenience holding rotating OAuth tokens. Baked into the
+# 10-14 image it outranked the Secret-Manager-backed env seed with a token
+# rotated away weeks earlier (Enphase 401, 2026-10-19). Cloud seeds come from
+# Secret Manager; a file from the build context must never be one.
+config/monitoring.local.json
+
+# Secrets and one-off files under config/local/ — NEVER ship in images.
+# config/local/ itself IS baked (the cloud reads entities/sites/vendors from it:
+# the config bucket carries only llm/office-config/storage/tenant.json), so the
+# exclusion is per file shape, not the directory. Until 2026-11-12 every image
+# since 08-14 carried an AWS access key CSV, plaid-config.json (Plaid client
+# secret + access tokens) and a Pulumi stack backup. Plaid reaches the cloud
+# from Secret Manager (cloud-entrypoint.sh writes SECRET_PLAID_CONFIG to this
+# same path at start), so nothing loses its credential. core/build_context.py
+# refuses a build whose context still contains a secret-shaped file.
+# Patterns use **: a bare `*.csv` in .dockerignore matches the ROOT only.
+config/local/**/*.csv
+config/local/**/*.backup
+config/local/**/*.bak*
+config/local/**/plaid-config.json
+config/local/**/plaid_tokens.json
+config/local/**/*credentials*.json
+config/local/**/*.pem
+config/local/**/*.key
+config/local/statement-migration/
+
+# Local databases
+db/*.db
+db/*.db-journal
+db/_alter.py
+db/_alter.sql
+db/pw.tmp
+db/service_starts.json
+
+# Terraform state
+terraform/
+
+# Deploy-time infrastructure — Pulumi programs + vendored Azure SDK (1.3 MB).
+# Run by deploy.py on the operator machine; never imported at runtime, so it is
+# pure attack surface + bloat inside the runtime image.
+infra/
+
+# Marketing / docs (not needed at runtime)
+images/
+*.pdf
+*.pptx
+*.jpeg
+*.png
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+*.egg
+
+# Test / debug artifacts.
+# tests/ stays out of the image EXCEPT the autonomous orchestrator, which the
+# sipp-autotest Cloud Run job executes with `python3 -m
+# tests.autonomous.orchestrator` — the first execution died on
+# ModuleNotFoundError because this file excluded it while every unit test
+# passed on the host, the same class as the infra/ exclusion above (CLAUDE.md
+# "`.dockerignore` Excludes infra/"). Local run products (artifacts,
+# findings, reports) are re-excluded: screenshots are tenant data and the
+# image must not carry them.
+tests/
+!tests/__init__.py
+!tests/capabilities.py
+!tests/cloud_auth.py
+!tests/autonomous/
+tests/autonomous/artifacts/
+tests/autonomous/findings/
+tests/autonomous/reports/
+_dashboard_test.log
+_smoke_output.txt
+_smoke_test.py
+pytest.ini
+TEST-CHECKLIST.md
+
+# Local env files
+.env
+.env.*
+
+# Docker files (no recursion)
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Local runtime artifacts
+logs/
+reports/
+data/
+setup/
+
+# Misc build scripts (not needed at runtime)
+deploy-gcp.ps1
+install-services.ps1
+install_services.ps1
+setup-cline.ps1
+fix-encoding.py
+
+# Misc
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+node_modules
+
+# Virtual envs
+.venv*
+venv/
+.w10venv/
+
+# Bank portal browser profiles hold session cookies — never in an image
+**/.browser-profiles

@@ -1,0 +1,11 @@
+@import "tailwindcss" source(none);
+
+/* Explicit sources (v4 auto-detection is off): the templates and app.py are
+   the only places the dashboard writes utility classes. */
+@source "../templates";
+@source "../app.py";
+
+@theme {
+  --color-brand-bg: #0b0f19;
+  --color-brand-accent: #3b82f6;
+}

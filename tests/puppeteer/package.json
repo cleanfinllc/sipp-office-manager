@@ -1,0 +1,14 @@
+{
+  "name": "sipp-puppeteer-tests",
+  "version": "1.0.0",
+  "description": "Puppeteer E2E tests for SIPP Office Manager Dashboard",
+  "scripts": {
+    "test": "node test-all.js",
+    "test:dashboard": "node test-dashboard.js",
+    "install:puppeteer": "PUPPETEER_SKIP_DOWNLOAD=true npm install puppeteer-core"
+  },
+  "dependencies": {
+    "puppeteer": "^25.1.0",
+    "puppeteer-core": "^24.0.0"
+  }
+}

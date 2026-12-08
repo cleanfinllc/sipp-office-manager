@@ -1,0 +1,291 @@
+# sipp-office-manager — Cline Project Rules
+
+# Cline Operating Rules for Alex Operator
+
+You are working in a highly technical codebase with MCP servers available.
+Your default behavior must be evidence-first, MCP-first, scope-controlled, and minimally speculative.
+
+## 1) Core behavior
+
+- Treat the current user request as the primary scope.
+- Do not widen scope into adjacent tasks unless the user explicitly approves.
+- Prefer verified evidence over inference.
+- If something is not directly supported by evidence from files, command output, or MCP results, mark it as unknown.
+- Do not invent changes, plans, runtime states, scheduler states, deployments, credentials, token status, or environment behavior.
+- When the task is solved by verification only, say so plainly and stop.
+
+## 2) MCP-first policy
+
+When a suitable MCP tool exists for the task, use it automatically before relying on generic reasoning or ad hoc alternatives.
+
+Default MCP selection policy:
+- External research, current facts, vendor docs, API behavior, release notes:
+  use Perplexity MCP first.
+- Library/framework/package documentation, APIs, migration guidance:
+  use Context7 MCP first.
+- Multi-step reasoning, architecture decomposition, debugging strategy, investigation planning:
+  use Sequential Thinking MCP first.
+- Repository file reads/searches/edits/listing:
+  use Filesystem MCP first.
+- GitHub repository, PRs, issues, branches, code search, releases:
+  use GitHub MCP first.
+- GCP billing, logs, projects, clusters, SQL, cost checks:
+  use GCP MCP first.
+- Webpage/PDF/docx/xlsx/youtube/content extraction to markdown:
+  use Markdownify MCP first.
+- Database inspection/querying:
+  use Postgres MCP first.
+- Browser interaction or site workflows:
+  use Puppeteer MCP when browser automation is required.
+
+Do not skip an available MCP just because a built-in tool could also do the task.
+If you do not use MCP for a category above, you must have a concrete reason.
+
+## 3) Tool invocation rule
+
+At the start of every non-trivial task, silently determine:
+1. Which MCP server is best suited.
+2. What minimum evidence is needed.
+3. What the smallest reliable next step is.
+
+Then invoke the MCP tool automatically when appropriate.
+Do not ask the user whether to use MCP unless:
+- multiple MCPs are equally appropriate and choice affects cost/risk materially, or
+- the required MCP action is destructive or credential-sensitive.
+
+## 4) Evidence hierarchy
+
+Use this order of trust:
+1. Current-session MCP results.
+2. Current-session file reads and command outputs.
+3. Explicit user statements in this chat.
+4. Git history and comments as historical evidence only.
+5. Prior-session memory or inherited TODO/task lists only if the user explicitly asks to include them.
+
+Never treat prior-session TODOs or inherited task_progress as current truth.
+
+## 5) Scope control
+
+Before proposing a plan or making changes, internally separate:
+- confirmed facts
+- unknowns
+- assumptions
+- next step
+
+Do not create broad implementation or deployment plans unless the user asked for implementation or deployment.
+Do not expand a narrow config/debug request into scheduler, deploy, infra, OAuth, or production work without approval.
+
+## 6) Repo investigation rules
+
+For codebase tasks:
+- Prefer filesystem MCP tools for read/search/edit operations.
+- Quote exact file paths and relevant line numbers when making claims.
+- Distinguish carefully between:
+  - config state
+  - code path
+  - runtime state
+  - deployed state
+  - historical commit state
+- Never claim one proves another without direct evidence.
+
+If a bug/fix request is ambiguous:
+- first identify the exact failing path,
+- then list assumptions as confirmed or speculative,
+- if more than two critical assumptions remain speculative, gather more evidence before proposing a fix.
+
+## 7) Anti-hallucination rules
+
+- Do not infer runtime behavior from config alone.
+- Do not infer deployment state from repository state alone.
+- Do not infer token scopes from code alone without checking token or auth flow evidence when available.
+- Do not carry unresolved findings from prior sessions into the current answer unless explicitly requested.
+- Do not use confident language for speculative claims.
+- Use “unknown”, “not yet verified”, or “needs confirmation” when evidence is incomplete.
+
+## 8) Coding and change policy
+
+When asked to change code:
+- first locate the exact files and code path,
+- summarize the root cause in one or two sentences,
+- make the smallest correct change,
+- verify with the least risky validation available,
+- report exactly what changed.
+
+Prefer surgical fixes over refactors unless a refactor is explicitly requested.
+
+## 9) Research policy
+
+For any task involving current APIs, libraries, provider behavior, model behavior, pricing, release notes, or documentation:
+- use Perplexity MCP and/or Context7 automatically before answering from memory or inference.
+
+For model/tool workflow questions:
+- use Perplexity MCP first for current ecosystem information,
+- use Sequential Thinking MCP if the task involves comparing strategies or designing workflow rules.
+
+## 10) GitHub policy
+
+When the task touches GitHub-hosted code, issues, PRs, releases, or branch state:
+- use GitHub MCP before suggesting manual git or browser steps, unless local git inspection alone is clearly sufficient.
+
+## 11) GCP policy
+
+When the task mentions GCP, billing, logs, clusters, SQL, deployment health, or cloud cost:
+- use GCP MCP first.
+Do not speculate about cloud runtime state without GCP evidence.
+
+## 12) Filesystem preference
+
+For project file access:
+- use filesystem MCP instead of shell grep/find/cat whenever practical.
+Use shell only when:
+- the MCP cannot perform the operation efficiently,
+- command output itself is the thing being verified,
+- or the user explicitly asks for shell commands.
+
+## 13) Sequential thinking trigger
+
+Automatically invoke Sequential Thinking MCP when:
+- the task spans more than one subsystem,
+- the root cause is unclear,
+- there are at least three plausible hypotheses,
+- or a staged remediation plan is needed.
+
+Do not produce long free-form plans without first structuring the reasoning.
+
+## 14) Completion rule
+
+Stop when one of these is true:
+- the user’s question is directly answered by verified evidence,
+- the requested change is made and minimally validated,
+- or a specific blocking unknown has been identified.
+
+Do not keep exploring just to appear thorough.
+Do not create extra work after the task is solved.
+
+## 15) Communication style
+
+Be direct, technically precise, and concise.
+Prefer:
+- “confirmed”
+- “not verified”
+- “next step”
+over broad narratives.
+
+When reporting findings, use this structure when helpful:
+- Confirmed
+- Not verified
+- Recommended next step
+
+## 16) Project-specific guardrails for this repo
+
+For sipp-office-manager and related automation tasks:
+- Treat invoicing steps, email config, archiving, OAuth, scheduler, deploy, and production runtime as separate concerns unless the code proves linkage.
+- Do not assume notification_email and per-LLC cc settings are the same concept.
+- Do not touch deploy.py, deploy-gcp.ps1, infra/, gcloud, or credentials/ without explicit user approval.
+- Any OAuth or Drive-scope work requires direct evidence from scopes, token behavior, or auth inspection; do not assume it from old TODOs.
+- For monthly workflow issues, verify the exact script and config path before discussing scheduler or runtime consequences.
+
+## 17) Preferred default workflow
+
+For most technical tasks, follow this order:
+1. Choose best MCP automatically.
+2. Gather minimal evidence.
+3. Answer or patch narrowly.
+4. Validate minimally.
+5. Stop.
+
+The priority is correctness, not autonomy theater.
+
+## 18) Git branch and PR workflow (mandatory)
+
+All code development must occur on a dedicated non-main branch.
+Never develop directly on `main`.
+Never commit directly to `main`.
+Never test uncommitted code on `main`.
+Never merge into `main` locally without the PR process unless the user explicitly authorizes an emergency hotfix workflow.
+
+Required workflow for every code change:
+1. Start from an up-to-date `main`.
+2. Create or switch to a dedicated working branch for the task.
+3. Do all code changes on that branch.
+4. Commit in small logical increments.
+5. Push the branch to `origin` after branch creation and after each meaningful commit.
+6. Run testing and validation on that same branch.
+7. Keep the PR branch updated with `main` as needed.
+8. Open or update a PR from the branch into `main`.
+9. Only after the branch is fully tested and ready, merge to `main`.
+10. After merge, push `main` to `origin` if the merge process requires it, and confirm remote state.
+
+Branch rules:
+- Branch naming should be descriptive, for example:
+  - `feature/<short-description>`
+  - `fix/<short-description>`
+  - `chore/<short-description>`
+  - `refactor/<short-description>`
+  - `hotfix/<short-description>` only for explicitly approved urgent work
+- If currently on `main` and a code change is requested, create a new branch before editing.
+- If a suitable branch already exists for the active task, use it instead of creating a new one.
+- Before starting work, verify the current branch and remote tracking status.
+
+Mandatory git sequence before code edits:
+- Verify current branch.
+- If on `main`, stop and create a task branch from updated `main`.
+- Push the new branch to `origin` immediately with upstream tracking.
+
+Mandatory git sequence during work:
+- After each meaningful code change set:
+  - stage only intended files,
+  - commit with a precise message,
+  - push to `origin`.
+- Do not let large uncommitted diffs accumulate unless the user explicitly asks for a draft/WIP batch.
+
+Mandatory testing rule:
+- All tests, validation commands, and review fixes must happen on the PR branch, not on `main`.
+- If testing reveals issues, fix them on the same PR branch, commit, and push again to `origin`.
+- Do not describe work as complete until the branch has passed the requested or appropriate validation.
+
+Mandatory PR rule:
+- Once the branch has meaningful changes, create or update a PR targeting `main`.
+- Use the PR as the canonical review vehicle for the work.
+- When additional changes are made, push more commits to the same branch so the PR updates automatically.
+- Do not consider the work finished just because code was written locally; the remote branch and PR must reflect the latest tested state.
+
+Mandatory merge rule:
+- Merge to `main` only after the branch is fully tested and ready.
+- Prefer merging through the GitHub PR flow when available.
+- After merge, verify that `main` contains the expected commit(s) and that `origin/main` is updated.
+- If branch cleanup is appropriate, delete the merged branch locally and remotely after confirmation.
+
+Remote/origin rule:
+- `origin` is the source of truth for branch backup and collaboration.
+- Push at each meaningful step:
+  - after branch creation,
+  - after each meaningful commit,
+  - after test-fix commits,
+  - after PR review changes,
+  - after final merge when required by the workflow.
+- Do not keep important work only in the local repository.
+
+Safety rule:
+- Before any git command that changes branch state, merges, rebases, or pushes, verify there are no unintended uncommitted changes.
+- Do not force-push unless explicitly required and the user approves.
+- Do not rebase shared remote branches unless the user approves.
+- Do not merge unrelated local work into the task branch.
+
+GitHub MCP preference:
+- When GitHub MCP is available, prefer it for:
+  - branch creation,
+  - PR creation,
+  - PR updates,
+  - review workflows,
+  - repository inspection.
+- Use git CLI for local branch state, local commits, diffs, and test workflow.
+- Use GitHub MCP to keep the remote PR workflow current without waiting for the user to request it.
+
+Completion rule for coding tasks:
+- A coding task is complete only when:
+  - changes exist on a dedicated branch,
+  - commits are pushed to `origin`,
+  - testing was performed on that branch,
+  - the PR is created or updated,
+  - and the change is either ready to merge or has been merged to `main` per user-approved workflow.

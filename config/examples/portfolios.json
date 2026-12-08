@@ -1,0 +1,12 @@
+{
+  "_note": "Template — copy to config/portfolios.json and fill in your holding companies.",
+  "portfolios": [
+    {
+      "id": "port_example",
+      "legal_name": "Example Holding LLC",
+      "short_name": "Example",
+      "type": "holding_company",
+      "asset_class": "commercial_solar"
+    }
+  ]
+}

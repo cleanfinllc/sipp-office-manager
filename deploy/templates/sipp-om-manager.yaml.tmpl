@@ -1,0 +1,43 @@
+apiVersion: run.googleapis.com/v1
+kind: Job
+metadata:
+  annotations:
+    run.googleapis.com/creator: PLACEHOLDER
+    run.googleapis.com/lastModifier: PLACEHOLDER
+  labels:
+    cloud.googleapis.com/location: us-central1
+  name: sipp-om-manager
+  namespace: PLACEHOLDER
+spec:
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/client-name: gcloud
+        run.googleapis.com/execution-environment: gen2
+    spec:
+      taskCount: 1
+      template:
+        spec:
+          containers:
+          - args:
+            - python
+            - office_manager.py
+            - run
+            - om_manager
+            env:
+            - name: AGENT_MODULE
+              value: om_manager
+            - name: GDRIVE_BASE_FOLDER
+              value: GDRIVE_FOLDER
+            - name: GCS_BUCKET
+              value: sipp-PROJECT_ID-data
+            - name: PROJECT_ID
+              value: PROJECT_ID
+            image: us-central1-docker.pkg.dev/PROJECT_ID/sipp/jobs:latest
+            resources:
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          maxRetries: 1
+          serviceAccountName: sipp-runner@PROJECT_ID.iam.gserviceaccount.com
+          timeoutSeconds: '3600'

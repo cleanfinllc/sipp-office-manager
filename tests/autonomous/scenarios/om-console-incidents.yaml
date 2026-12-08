@@ -1,0 +1,17 @@
+id: om-console-incidents
+title: O&M — console incidents table renders and filters
+risk: read_only
+tab: om-console
+steps:
+  - navigate to the dashboard root and dismiss the splash overlay
+  - open the om-console tab
+  - wait for the incidents table and its filter controls to render
+  - apply each available filter and confirm the table re-renders
+assertions:
+  - "the incidents table has a populated row set or an explicit empty state"
+  - "filtering re-renders the table without a backend error"
+  - "no console errors other than the known-benign allowlist"
+telemetry:
+  - path: /api/om/
+    expect_status: 200
+cleanup: none

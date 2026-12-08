@@ -1,0 +1,54 @@
+{
+  "_comment": "Reserve requirements, deductions and allocation \u2014 one entry per pooled reserve account. Evaluated by core/finance/reserves.py and synced to finance_db.reserve_accounts by scripts/sync_finance_terms.py. Real tenant values belong in config/local/reserves.json (gitignored); this tracked copy is the sanitized template.",
+  "_schema": {
+    "project_co": "Legal entity name, must match config/entities.json legal_name",
+    "reserve_name": "Label for the pooled account, used as the reserve_type prefix",
+    "account": {
+      "provider": "plaid | cash_balances | manual | none. Use cash_balances for institutions with no Plaid integration (e.g. SunWest) \u2014 the Playwright scraper writes balances there keyed by account_number.",
+      "account_ref": "Plaid account_id OR account mask (last four, e.g. \"2457\"). Prefer the mask: it matches what the bank config and statements use, and it survives re-linking \u2014 re-authenticating an institution mints new account_ids, so a spec pinned to one silently stops matching. REQUIRED: without it the reserve reports UNKNOWN rather than taking whichever token answers first.",
+      "manual_balance": "Used when provider is 'manual'. A stated balance with an as_of date."
+    },
+    "deductions": "Liabilities already committed against the account balance. Subtracted before anything is treated as reserve.",
+    "requirement": {
+      "type": "months_of_rent | fixed | dscr_multiple",
+      "months_of_rent": "N months of contractual rent, one component per lease in config/leases.json for this project_co",
+      "fixed": "Explicit {component: amount} map",
+      "dscr_multiple": "N times periodic debt service, one component per instrument"
+    },
+    "allocation": {
+      "method": "pro_rata | equal | by_target",
+      "basis": "For pro_rata: the numeric lease field to weight by, e.g. sale_price"
+    }
+  },
+  "reserves": [
+    {
+      "project_co": "CHANGE_ME Solar LLC",
+      "reserve_name": "lease_reserve",
+      "account": {
+        "provider": "manual",
+        "account_ref": "CHANGE_ME",
+        "manual_balance": {
+          "amount": 0,
+          "as_of": "CHANGE_ME"
+        }
+      },
+      "deductions": [
+        {
+          "name": "CHANGE_ME payable",
+          "amount": 0,
+          "as_of": "CHANGE_ME",
+          "notes": "e.g. an EPC balance held in the same account but already committed"
+        }
+      ],
+      "requirement": {
+        "type": "months_of_rent",
+        "months": 3,
+        "per": "lease"
+      },
+      "allocation": {
+        "method": "pro_rata",
+        "basis": "sale_price"
+      }
+    }
+  ]
+}

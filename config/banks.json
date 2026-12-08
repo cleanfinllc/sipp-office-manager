@@ -1,0 +1,15 @@
+{
+  "_note": "Bank configuration for cash management - bank login details and entity account mappings",
+
+  "banks": [
+    {
+      "id": "bank_1",
+      "name": "CHANGE_ME Bank",
+      "type": "playwright",
+      "login_url": "https://CHANGE_ME.example.com/login",
+      "username": "CHANGE_ME",
+      "account_nav_note": "After login: navigate to Accounts > [Project Co] to view balances",
+      "_password_note": "Do NOT store password here — enter it manually each run"
+    }
+  ]
+}

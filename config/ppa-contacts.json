@@ -1,0 +1,21 @@
+{
+  "_note": "PPA counterparty contact information for monthly invoicing",
+
+  "from_email": "{admin_email}",
+  "notification_email": "{admin_email}",
+
+  "_note_invoice_sender": "Sender filter applied to all invoice Gmail searches. Use display name or email address.",
+  "invoice_sender": "CHANGE_ME",
+
+  "body_template": "Dear {contact_name},\n\nPlease find attached PPA invoice for {month} {year} from {project_co}.\n\nThis invoice covers energy delivered during month of {month} {year} under our Power Purchase Agreement. Please review the attached document and process payment in accordance with the terms of the agreement.\n\nIf you have any questions or require additional information, please do not hesitate to contact me.\n\nBest regards,\n\n{admin_name}\n{company_name}\n{admin_email}\n{admin_phone}",
+
+  "contacts": [
+    {
+      "entity_id": "entity_001",
+      "to": ["CHANGE_ME@example.com"],
+      "cc": ["CHANGE_ME_ops@example.com", "CHANGE_ME_acct@example.com"],
+      "contact_name": "CHANGE_ME Team",
+      "subject_template": "CHANGE_ME PPA Invoice - {month} {year}"
+    }
+  ]
+}

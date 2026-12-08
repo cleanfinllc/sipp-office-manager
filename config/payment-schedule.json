@@ -1,0 +1,4 @@
+{
+  "_note": "Template payment schedules. Replace with real data in config/local/payment-schedule.json.",
+  "schedules": []
+}

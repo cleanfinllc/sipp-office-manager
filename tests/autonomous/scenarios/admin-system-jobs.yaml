@@ -1,0 +1,19 @@
+id: admin-system-jobs
+title: Admin — system jobs grid renders job state
+risk: read_only
+tab: admin
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the admin tab, then the system jobs grid
+- wait for the job rows to render
+assertions:
+- the jobs grid renders one row per configured job (config-derived, no tenant literals)
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/system/jobs
+  expect_status: 200
+  note: 'measured from browser capture 2026-08-19: was /api/admin/jobs — the page calls /api/system/jobs'
+cleanup: none
+actions:
+- click: '[data-admin-sub="system-jobs"]'
+- wait_ms: 2000

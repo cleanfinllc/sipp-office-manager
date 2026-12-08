@@ -1,0 +1,16 @@
+id: shell-splash-dismiss
+title: Shell — splash overlay dismisses within splash_duration_ms
+risk: read_only
+tab: shell
+steps:
+  - navigate to the dashboard root
+  - wait until #splash is hidden (splash_duration_ms ≈ 5000; wait it out, do not click through)
+  - assert the main content area is interactive
+assertions:
+  - "#splash is not visible after the wait"
+  - "no console errors other than the known-benign allowlist"
+telemetry:
+  - path: /
+    expect_status: 200
+    note: the /health build block is tri-state — treat stale:null as unknown, never fresh
+cleanup: none

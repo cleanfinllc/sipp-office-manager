@@ -1,0 +1,12 @@
+{
+  "_comment": "CAISO market price configuration. The OASIS API is public and unauthenticated — no key or credential is required. lmp_nodes are CAISO Default Load Aggregation Points (DLAP), one per utility service territory; leave empty to disable the market_feed agent entirely (it will exit as 'not_configured' rather than invent prices).",
+  "_node_examples": [
+    "DLAP_PGAE-APND",
+    "DLAP_SCE-APND",
+    "DLAP_SDGE-APND",
+    "TH_NP15_GEN-APND",
+    "TH_SP15_GEN-APND"
+  ],
+  "iso_connections": [],
+  "lmp_nodes": []
+}

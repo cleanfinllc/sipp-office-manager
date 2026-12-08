@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Apply to DB</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#131b2e; --border:#1e294b; --txt:#e2e8f0;
+    --dim:#64748b; --muted:#94a3b8; --soft:#b9c5dc;
+    --ok:#4ade80; --warn:#fbbf24; --err:#f87171; --info:#60a5fa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  body{background:rgba(2,6,23,.72);color:var(--txt);min-height:100vh;font-size:14px;display:flex;justify-content:center;padding:30px 16px}
+  .mock-tag{position:fixed;top:0;right:0;background:#7c3aed;color:#fff;font-size:10px;letter-spacing:.1em;padding:3px 10px;border-radius:0 0 0 8px;z-index:50}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:760px;width:100%;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+  .m-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:#101a2e}
+  .m-h .t{font-size:14px;font-weight:700}
+  .m-h .icon{font-size:18px}
+  .spacer{flex:1}
+  .m-b{padding:16px 18px}
+  .summary{background:#101a2e;border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .summary b{color:var(--txt)}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:9px;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;padding:8px 12px;border-bottom:1px solid var(--border);background:#0d1526}
+  td{padding:8px 12px;border-bottom:1px solid #14203a}
+  tr:last-child td{border-bottom:none}
+  code{background:#17203a;border:1px solid #26345e;color:var(--soft);border-radius:4px;padding:1px 5px;font-size:11px}
+  .warn-box{border:1px solid #b45309;background:#2a2116;color:#fde68a;border-radius:8px;padding:10px 13px;font-size:12px;margin-bottom:14px;display:flex;gap:9px;align-items:flex-start}
+  .warn-box .ic{font-size:15px}
+  .m-f{display:flex;align-items:center;gap:9px;padding:13px 18px;border-top:1px solid var(--border);background:#101a2e}
+  .btn{border-radius:6px;padding:8px 15px;font-size:12.5px;cursor:pointer;font-weight:600;border:1px solid}
+  .btn.ghost{background:transparent;border-color:#33448a;color:var(--muted)}
+  .btn.primary{background:#1e3a5f;border-color:#3b82f6;color:#60a5fa}
+  /* Success banner */
+  .success-banner{border:1px solid #166534;background:#0f2417;color:var(--ok);border-radius:8px;padding:11px 14px;font-size:12.5px;display:flex;gap:9px;align-items:center;margin-bottom:14px}
+  .audit-count{font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="mock-tag">MOCKUP v0 · UI-3 Apply to DB</div>
+
+<div class="modal">
+  <div class="m-h">
+    <span class="icon">💾</span>
+    <span class="t">Apply approved proposals to database</span>
+    <span class="spacer"></span>
+    <span class="audit-count">PPA_Acme_2024_Executed.pdf → Acme Solar LLC</span>
+  </div>
+
+  <div class="m-b">
+    <div class="summary">
+      <b>11 approved fields</b> will be written across <b>6 target tables</b>.
+      Targets were confirmed against the live schema via a read-only inspection.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Target table</th><th>Fields</th><th>Values (new)</th><th>Overwrites</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>contracts.terms</code></td><td>rate, escalator, floor, ceiling</td><td>$0.0850 · 2% · $0.06/$0.12</td><td>2 ⚠</td></tr>
+          <tr><td><code>om.ppa_rate_schedule</code></td><td>base_rate, structure</td><td>0.0850 · tiered</td><td>1 ⚠</td></tr>
+          <tr><td><code>om.ppa_production_guarantees</code></td><td>guaranteed_value · model_params</td><td>1,000,000 kWh/yr · meor</td><td>1 ⚠</td></tr>
+          <tr><td><code>finance.sale_leasebacks</code></td><td>base_rent · ebo · security</td><td>n/a (no lease fields)</td><td>—</td></tr>
+          <tr><td><code>finance.tax_equity_partnerships</code></td><td>asset_basis · flip_irr</td><td>n/a</td><td>—</td></tr>
+          <tr><td><code>finance.debt_instruments</code></td><td>index_ref · spread · day_count</td><td>n/a</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn-box">
+      <span class="ic">⚠</span>
+      <span><b>2 fields overwrite existing values.</b> Overwrites are listed in the review panel:
+        Rate $0.08/kWh → $0.0850/kWh · Guarantee 950,000 → 1,000,000 kWh/yr.
+        Existing values are retained in the audit log with a link to the prior source document.</span>
+    </div>
+
+    <div class="success-banner" style="display:none" id="successBanner">
+      <span>✓</span>
+      <span><b>Applied successfully.</b> 11 fields written · audit log appended · <b>schedules regenerated</b> (debt · SLB · DSCR).</span>
+    </div>
+
+    <div style="font-size:11px;color:var(--dim);line-height:1.6">
+      After apply, all affected schedules are regenerated automatically —
+      amortization (debt), rent (sale-leaseback), and DSCR projections —
+      using the same engines as <code style="color:var(--muted)">scripts/sync_finance_terms.py</code>.
+    </div>
+  </div>
+
+  <div class="m-f">
+    <button class="btn ghost">Cancel</button>
+    <span class="spacer"></span>
+    <button class="btn primary" onclick="document.getElementById('successBanner').style.display='flex'">Apply to DB</button>
+  </div>
+</div>
+
+<!-- Audit log preview (below modal in real UI) -->
+<div style="max-width:760px;width:100%;margin:22px auto 0">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px 8px">
+    <span style="font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.08em">Audit log — Acme Solar LLC</span>
+    <span style="font-size:11px;color:var(--dim)">filter: last 7 days</span>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+    <table>
+      <thead><tr><th>Timestamp</th><th>Doc</th><th>Field</th><th>Old → New</th><th>Applied by</th><th>Proposal</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--dim)">2026-08-09 10:42</td><td>PPA_Acme…</td><td>ppa.rate</td><td>$0.08 → <b style="color:var(--ok)">$0.0850/kWh</b></td><td>ops@</td><td>#1042</td></tr>
+        <tr><td style="color:var(--dim)">2026-08-09 10:42</td><td>PPA_Acme…</td><td>ppa.floor</td><td>— → <b style="color:var(--ok)">$0.06</b></td><td>ops@</td><td>#1043</td></tr>
+        <tr><td style="color:var(--dim)">2026-08-09 10:42</td><td>PPA_Acme…</td><td>guarantee.value</td><td>950,000 → <b style="color:var(--ok)">1,000,000 kWh</b></td><td>ops@</td><td>#1044</td></tr>
+        <tr><td style="color:var(--dim)">2026-08-09 10:42</td><td>PPA_Acme…</td><td>schedule</td><td colspan="4" style="color:var(--info)">debt · SLB · DSCR schedules regenerated</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

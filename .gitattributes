@@ -1,0 +1,4 @@
+
+# AI prompts are hashed byte-for-byte (core/prompts.py refuses CRLF): a
+# checkout must never rewrite their line endings.
+config/prompts/*.md text eol=lf

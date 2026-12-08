@@ -1,0 +1,12 @@
+{
+  "_note": "Holding companies / portfolios. Membership is defined by entities.json portfolio_id (single source of truth) — do NOT list members here.",
+  "portfolios": [
+    {
+      "id": "port_1",
+      "legal_name": "CHANGE_ME Holding LLC",
+      "short_name": "CHANGE_ME",
+      "type": "holding_company",
+      "asset_class": "commercial_solar"
+    }
+  ]
+}

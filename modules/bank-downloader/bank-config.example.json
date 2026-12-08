@@ -1,0 +1,124 @@
+{
+  "_note": "Sanitized TEMPLATE of modules/bank-downloader/bank-config.json. The real file is gitignored and lives at config/local/modules/bank-downloader/bank-config.json (see core/config_loader.module_config_path). tests/unit load THIS file (conftest.py -> download_statements_loader) so the bank-downloader unit tests collect and pass on a clean clone. Keep every bank key the script reads (name, login_url, accounts_to_download, manual_only, manual_only_reason, manual_steps) and every account key (entity, acct_last4/acct_display or acct, disabled, skip_auto) present here with CHANGE_ME values.",
+  "paths": {
+    "staging_dir": "/tmp/bank-statements-staging",
+    "_staging_note": "Local temp dir where Playwright downloads PDFs before rename+upload to storage."
+  },
+  "banks": {
+    "bank_1": {
+      "name": "SunWest Bank",
+      "login_url": "https://CHANGE_ME.example/smallbusiness/auth",
+      "username": "CHANGE_ME",
+      "_password_note": "Password is read from the encrypted credential file, never from this config.",
+      "otp_email": {
+        "_note": "SunWest emails the login code (\"Out of Band Authorization - One Time Passcode\") when it sees an unregistered device (core/bank_otp.py). Matched on the sender only: the code is read from the \"code is NNNNNN\" phrase. mail_purpose resolves through tenant.json mail_mailboxes, else the default mailbox.",
+        "from": "CHANGE_ME@bank.example",
+        "mail_purpose": "bank",
+        "wait_seconds": 120,
+        "remember_device": true
+      },
+      "accounts_to_download": [
+        {
+          "entity": "CHANGE_ME Project Co 1 LLC",
+          "acct_last4": "0001",
+          "acct_display": "XXXXXX0001",
+          "type": "operating",
+          "account_category": "operating",
+          "statements_dir": "CHANGE_ME"
+        },
+        {
+          "entity": "CHANGE_ME Project Co 2 LLC",
+          "acct_last4": "0002",
+          "acct_display": "XXXXXX0002",
+          "type": "escrow",
+          "account_category": "escrow",
+          "statements_dir": "CHANGE_ME",
+          "skip_auto": true,
+          "skip_auto_reason": "escrow statements are not in the standard statement-type dropdown"
+        },
+        {
+          "entity": "CHANGE_ME Project Co 1 LLC",
+          "acct_last4": "0003",
+          "acct_display": "XXXXXX0003",
+          "type": "operating",
+          "account_category": "closed",
+          "statements_dir": "CHANGE_ME",
+          "disabled": true,
+          "disabled_reason": "account closed; never attempted"
+        }
+      ]
+    },
+    "bank_2": {
+      "name": "Farmers & Merchants Bank",
+      "login_url": "https://CHANGE_ME.example/estatements/login.aspx",
+      "username": "CHANGE_ME",
+      "myriad_userid": "CHANGE_ME",
+      "_myriad_note": "F&M eStatements are served by the Myriad Systems portal. myriad_userid and each account's myriad_subtype are FALLBACKS only: the portal re-issues both ids (2026-10-21), so the script prefers the viewer page's hfUserId and the #AccountList dropdown and warns when these values are stale.",
+      "_password_note": "Password is read from the encrypted credential file, never from this config.",
+      "accounts_to_download": [
+        {
+          "entity": "CHANGE_ME Project Co 3 LLC",
+          "acct": "0000000003",
+          "myriad_subtype": "CHANGE_ME",
+          "type": "operating",
+          "account_category": "operating",
+          "statements_dir": "CHANGE_ME"
+        }
+      ]
+    },
+    "bank_3": {
+      "name": "Bluevine",
+      "login_url": "https://CHANGE_ME.example/login",
+      "username": "CHANGE_ME",
+      "_password_note": "Password is read from the encrypted credential file, never from this config.",
+      "accounts_to_download": [
+        {
+          "entity": "CHANGE_ME Project Co 4 LLC",
+          "acct_last4": "0004",
+          "acct_display": "XXXXXX0004",
+          "type": "operating",
+          "account_category": "operating",
+          "statements_dir": "CHANGE_ME"
+        }
+      ]
+    },
+    "bank_4": {
+      "name": "NBKC",
+      "login_url": "https://CHANGE_ME.example/login",
+      "username": "CHANGE_ME",
+      "_password_note": "Password is read from the encrypted credential file, never from this config.",
+      "accounts_to_download": [
+        {
+          "entity": "CHANGE_ME Holding Co LLC",
+          "acct": "0000005",
+          "type": "operating",
+          "account_category": "operating",
+          "statements_dir": "CHANGE_ME"
+        }
+      ]
+    }
+  },
+  "corporate_entities": {
+    "CHANGE_ME Holding Co LLC": {
+      "_note": "Parent / holding company accounts (not project companies).",
+      "accounts": [
+        {
+          "bank": "SunWest Bank",
+          "acct_last4": "0006",
+          "acct_display": "XXXXXX0006",
+          "type": "operating"
+        }
+      ]
+    }
+  },
+  "llcs": {
+    "CHANGE_ME Project Co 1 LLC": {
+      "bank": "SunWest Bank",
+      "operating_account_name": "CHANGE_ME",
+      "operating_account_number": "CHANGE_ME",
+      "control_account_name": "CHANGE_ME",
+      "control_account_number": "CHANGE_ME",
+      "payment_type": "CHANGE_ME"
+    }
+  }
+}

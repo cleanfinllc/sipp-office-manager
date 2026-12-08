@@ -1,0 +1,10 @@
+{
+  "resource": true,
+  "name": "azure-native",
+  "version": "3.25.0",
+  "parameterization": {
+    "name": "azure-native_app_v20240301",
+    "version": "3.25.0",
+    "value": "ZXlKdGIyUjFiR1VpT2lKaGNIQWlMQ0oyWlhKemFXOXVJam9pZGpJd01qUXdNekF4SW4wPQ=="
+  }
+}

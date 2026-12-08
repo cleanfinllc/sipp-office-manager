@@ -1,0 +1,583 @@
+{
+  "llm": {
+    "provider": "gemini",
+    "notes": "All LLM inference uses Google Gemini API. Set GEMINI_API_KEY env var or add gemini_api_key to config/llm.json. Model configured in config/llm.json (default: gemini-3.5-flash-lite)."
+  },
+  "agents": {
+    "file_renamer": {
+      "name": "File Renamer",
+      "project_path": "modules/file-renamer",
+      "script": "rename-workflow.py",
+      "interpreter": "python",
+      "description": "OCR-renames PDF financial documents (lease invoices, bank statements, 1099s) using the CHANGE_ME naming convention. Input: folder of PDFs. Output: renamed PDFs in place.",
+      "triggers": [
+        "rename",
+        "rename files",
+        "process pdfs",
+        "file naming",
+        "ocr",
+        "rename documents"
+      ],
+      "schedule": null,
+      "requires_input_path": true,
+      "cloud_run": true
+    },
+    "ar_checker": {
+      "name": "AR Checker",
+      "project_path": "modules/ar-checker",
+      "script": "scripts/run-ar-check.py",
+      "interpreter": "python",
+      "description": "Reconciles PPA invoice PDFs against QuickBooks Online deposits for all project companies. Produces colour-coded Excel AR report and emails HTML summary. 4-step pipeline: scan PDFs, pull QBO deposits, match, report.",
+      "triggers": [
+        "ar check",
+        "accounts receivable",
+        "reconcile",
+        "reconciliation",
+        "invoice check",
+        "ppa match",
+        "qbo",
+        "quickbooks"
+      ],
+      "schedule": {
+        "day_of_week": "tuesday",
+        "hour": 8,
+        "description": "Every Tuesday at 8 AM"
+      },
+      "default_args": [
+        "--months",
+        "3"
+      ],
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "bank_downloader": {
+      "name": "Bank Statement Downloader",
+      "project_path": "modules/bank-downloader",
+      "script": "scripts/run-monthly.py",
+      "interpreter": "python",
+      "description": "Downloads monthly bank statement PDFs via Playwright browser automation. Renames and files statements on J: drive. MFA steps are handled interactively by user. Runs locally only (requires browser for MFA). Stateful data stored in Cloud SQL via DB_HOST.",
+      "triggers": [
+        "download statements",
+        "bank statements",
+        "download bank",
+        "statement download",
+        "sunwest",
+        "f&m bank",
+        "bluevine",
+        "nbkc"
+      ],
+      "schedule": {
+        "day_of_month": 10,
+        "hour": 9,
+        "description": "10th of every month"
+      },
+      "requires_input_path": false,
+      "cloud_run": false
+    },
+    "cash_management": {
+      "name": "Cash Management",
+      "project_path": "modules/cash-management",
+      "script": "scripts/run-cash-management.py",
+      "interpreter": "python",
+      "description": "Monthly cash analysis for all solar project companies - runs on the 25th to confirm funds are available for next month's debt payments. Fetches live balances (interactive), builds Excel surplus/deficit report, emails Gmail draft.",
+      "triggers": [
+        "cash management",
+        "cash analysis",
+        "cash check",
+        "balance check",
+        "surplus",
+        "deficit",
+        "lease payment",
+        "25th"
+      ],
+      "schedule": {
+        "day_of_month": 25,
+        "hour": 8,
+        "minute": 20,
+        "description": "25th of every month"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "ppa_invoicing": {
+      "name": "PPA Invoicing",
+      "project_path": "modules/ppa-invoicing",
+      "script": "scripts/run-pipeline.py",
+      "interpreter": "python",
+      "description": "Monthly PPA invoicing pipeline for all solar project companies - runs on 2nd of month. Downloads uptime report from Gmail, processes invoice PDFs, creates Gmail drafts per company, archives to J: drive.",
+      "triggers": [
+        "ppa invoicing",
+        "ppa invoices",
+        "send invoices",
+        "monthly invoicing",
+        "invoice pipeline",
+        "uptime report"
+      ],
+      "schedule": {
+        "day_of_month": 2,
+        "hour": 8,
+        "description": "2nd of every month"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "om_manager": {
+      "name": "O&M Manager",
+      "project_path": "modules/om-manager",
+      "script": "scripts/run-om-manager.py",
+      "interpreter": "python",
+      "description": "Daily O&M pipeline for 8 LLCs / 27 sites / ~9,370 kWDC. Parses AlsoEnergy inverter alerts and daily performance briefs, classifies faults (Non-Working always HIGH_PRIORITY; Underperforming uses economic dispatch), drafts vendor emails, monitors vendor reply threads for quotes and completion, creates Google Tasks for HIGH_PRIORITY dispatches, and produces a 6-tab weekly Excel report with $/kW-year benchmarking. Daily at 7 AM; thread scan at 2 PM; weekly report Monday 8 AM.",
+      "triggers": [
+        "o&m",
+        "operations",
+        "maintenance",
+        "alsoEnergy",
+        "inverter",
+        "alerts",
+        "dispatch vendor",
+        "weekly report",
+        "site monitoring"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 7,
+        "description": "Daily at 7 AM"
+      },
+      "cloud_run": true,
+      "sub_schedules": [
+        {
+          "script": "scripts/run-weekly-report.py",
+          "day_of_week": "monday",
+          "hour": 8,
+          "description": "Weekly Excel report - every Monday at 8 AM",
+          "args": [
+            "--weekly-report"
+          ]
+        },
+        {
+          "script": "scripts/4-monitor-threads.py",
+          "daily": true,
+          "hour": 14,
+          "description": "Vendor quote thread monitor - daily at 2 PM",
+          "args": [
+            "--monitor-threads"
+          ]
+        }
+      ],
+      "requires_input_path": false
+    },
+    "om_weekly": {
+      "name": "O&M Weekly Report",
+      "project_path": "modules/om-manager",
+      "script": "scripts/run-weekly-report.py",
+      "interpreter": "python",
+      "description": "Builds the 6-tab weekly O&M Excel report: invoice costs by LLC/vendor, $/kW-year trend, active incidents. Fetches QBO costs, scans  for new invoices, emails report.",
+      "triggers": [
+        "weekly report",
+        "om report",
+        "o&m report",
+        "weekly om"
+      ],
+      "schedule": {
+        "day_of_week": "monday",
+        "hour": 8,
+        "description": "Every Monday at 8 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "om_threads": {
+      "name": "O&M Thread Monitor",
+      "project_path": "modules/om-manager",
+      "script": "scripts/4-monitor-threads.py",
+      "interpreter": "python",
+      "description": "Scans vendor reply threads for dispatch quotes and completion confirmations. Updates incident_tracker and Google Tasks accordingly.",
+      "triggers": [
+        "thread monitor",
+        "vendor threads",
+        "monitor threads",
+        "dispatch follow-up"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 14,
+        "description": "Daily at 2 PM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "ap_checker": {
+      "name": "AP Checker",
+      "project_path": "modules/ap-checker",
+      "script": "scripts/run-ap-checker.py",
+      "interpreter": "python",
+      "description": "Accounts payable pipeline for all project companies. Monitors Gmail for emails tagged invoice-tag, classifies PDFs (invoices vs. reports), saves to Inbox, parses with Gemini API, creates Google Task for approval, then auto-files the PDF when admin marks the task complete. Runs every Monday at 8 AM.",
+      "triggers": [
+        "ap",
+        "accounts payable",
+        "ap check",
+        "ap checker",
+        "invoice inbox",
+        "pay invoice",
+        "vendor invoice",
+        "ap checker",
+        "invoice-tag",
+        "file invoice",
+        "payable"
+      ],
+      "schedule": {
+        "day_of_week": "monday",
+        "hour": 8,
+        "description": "Every Monday at 8 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "entity_calendar": {
+      "name": "Entity Calendar",
+      "project_path": "modules/entity-calendar",
+      "script": "scripts/scrape-incorp.py",
+      "interpreter": "python",
+      "description": "Fetches the InCorp EMS compliance calendar via its backend JSON API (no browser), stores events in DB, and emails reminders for overdue filings and events due within 14 days (annual reports, franchise tax, statements of information).",
+      "triggers": [
+        "entity calendar",
+        "incorp",
+        "annual report",
+        "calendar events",
+        "filing deadline"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 6,
+        "description": "Daily at 6 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "infra_check": {
+      "name": "Infra Check",
+      "project_path": "modules/infra-check",
+      "script": "scripts/run-infra-check.py",
+      "interpreter": "python",
+      "description": "Tests all external API credentials and logins (Gemini, Gmail, AlsoEnergy, Cloud SQL, QBO, Plaid, incorp.com). Writes pass/warn/fail results to DB for dashboard traffic-light display.",
+      "triggers": [
+        "infra check",
+        "health check",
+        "credential check",
+        "api status",
+        "service status"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 6,
+        "minute": 30,
+        "description": "Daily at 6:30 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "storage_monitor": {
+      "name": "Storage Monitor",
+      "project_path": "modules/storage-monitor",
+      "script": "scripts/run_storage_monitor.py",
+      "interpreter": "python",
+      "description": "Daily BESS asset monitoring — SOC cycling, availability, dispatch events. Reads from storage_registry in om_db.",
+      "triggers": [
+        "storage",
+        "bess",
+        "battery",
+        "storage monitor"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 7,
+        "description": "Daily at 7 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "bess_sizing": {
+      "name": "BESS Sizing Calculator",
+      "project_path": "modules/bess-sizing",
+      "script": "scripts/run_bess_sizing.py",
+      "interpreter": "python",
+      "description": "Calculates optimal BESS size (kWh/kW) given load profile, tariff, and revenue stacking inputs. Outputs NPV/IRR comparison.",
+      "triggers": [
+        "bess sizing",
+        "battery sizing",
+        "storage sizing",
+        "bess calculator"
+      ],
+      "schedule": null,
+      "requires_input_path": false,
+      "cloud_run": false
+    },
+    "debt_register": {
+      "name": "Debt Register",
+      "project_path": "modules/debt-register",
+      "script": "scripts/run_debt_register.py",
+      "interpreter": "python",
+      "description": "Amortization scheduler and payment tracker for project-level debt. Generates debt_schedule rows from config/debt.json.",
+      "triggers": [
+        "debt",
+        "loan",
+        "amortization",
+        "debt schedule",
+        "debt register"
+      ],
+      "schedule": null,
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "tax_equity": {
+      "name": "Tax Equity Partnership Flip",
+      "project_path": "modules/tax-equity",
+      "script": "scripts/run_tax_equity.py",
+      "interpreter": "python",
+      "description": "Partnership-flip tax equity engine. Tracks investor/developer capital accounts, flip date, ITC/MACRS allocations.",
+      "triggers": [
+        "tax equity",
+        "partnership flip",
+        "flip date",
+        "tax equity investor",
+        "itc"
+      ],
+      "schedule": null,
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "sale_leaseback": {
+      "name": "Sale-Leaseback",
+      "project_path": "modules/sale-leaseback",
+      "script": "scripts/run_sale_leaseback.py",
+      "interpreter": "python",
+      "description": "Sale-leaseback accounting engine. Tracks SLB schedules, rent payments, purchase options, ASC 842 classification.",
+      "triggers": [
+        "sale leaseback",
+        "leaseback",
+        "lease",
+        "slb",
+        "operating lease"
+      ],
+      "schedule": null,
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "dscr_monitor": {
+      "name": "DSCR/IRR/Covenant Monitor",
+      "project_path": "modules/dscr-monitor",
+      "script": "scripts/run_dscr_monitor.py",
+      "interpreter": "python",
+      "description": "Monthly DSCR, CFADS, and covenant compliance calculation. Flags breaches. Stores results in dscr_results + covenants.",
+      "triggers": [
+        "dscr",
+        "covenant",
+        "cfads",
+        "coverage ratio",
+        "debt service"
+      ],
+      "schedule": {
+        "day_of_month": 5,
+        "hour": 8,
+        "description": "5th of every month"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "reserve_manager": {
+      "name": "Reserve Manager",
+      "project_path": "modules/reserve-manager",
+      "script": "scripts/run_reserve_manager.py",
+      "interpreter": "python",
+      "description": "Tracks debt service reserve accounts (DSRA), maintenance reserves, and tax equity reserve requirements.",
+      "triggers": [
+        "reserve",
+        "dsra",
+        "reserve account",
+        "maintenance reserve"
+      ],
+      "schedule": {
+        "day_of_month": 5,
+        "hour": 9,
+        "description": "5th of every month at 9 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "lender_packager": {
+      "name": "Lender Report Packager",
+      "project_path": "modules/lender-packager",
+      "script": "scripts/run_lender_packager.py",
+      "interpreter": "python",
+      "description": "Generates lender compliance packages (DSCR certificates, reserve attestations, financial summaries) from config/lender-templates/.",
+      "triggers": [
+        "lender package",
+        "lender report",
+        "compliance package",
+        "lender certificate"
+      ],
+      "schedule": null,
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "pm_scheduler": {
+      "name": "PM Scheduler",
+      "project_path": "modules/pm-scheduler",
+      "script": "scripts/run_pm_scheduler.py",
+      "interpreter": "python",
+      "description": "C4 — Preventive-maintenance scheduler. Generates due pm_work_orders from pm_templates x assets and closes them out from field/thread signals.",
+      "triggers": [
+        "pm",
+        "preventive maintenance",
+        "panel wash",
+        "ir scan",
+        "maintenance schedule"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 6,
+        "minute": 45,
+        "description": "Daily at 6:45 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "contract_ledger": {
+      "name": "Contract Ledger",
+      "project_path": "modules/contract-ledger",
+      "script": "scripts/run_contract_ledger.py",
+      "interpreter": "python",
+      "description": "G1 — Unified contract & obligation ledger. Syncs critical contract dates and drafts upcoming-obligation reminders (entity-calendar pattern).",
+      "triggers": [
+        "contract",
+        "obligation",
+        "critical date",
+        "renewal",
+        "ppa term",
+        "lease term"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 6,
+        "description": "Daily at 6 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "rec_tracker": {
+      "name": "REC / Tax Tracker",
+      "project_path": "modules/rec-tracker",
+      "script": "scripts/run_rec_tracker.py",
+      "interpreter": "python",
+      "description": "G2 — Environmental asset & tax tracker. Refreshes MACRS depreciation schedules and REC/SREC issuance estimates from config/incentives.json.",
+      "triggers": [
+        "rec",
+        "srec",
+        "itc",
+        "macrs",
+        "depreciation",
+        "environmental asset",
+        "tax credit"
+      ],
+      "schedule": {
+        "day_of_month": 9,
+        "hour": 9,
+        "description": "9th of every month"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "curtailment_tracker": {
+      "name": "Curtailment Tracker",
+      "project_path": "modules/curtailment-tracker",
+      "script": "scripts/run_curtailment_tracker.py",
+      "interpreter": "python",
+      "description": "Curtailment event detection and deemed-generation revenue invoicing. Parses AlsoEnergy telemetry for curtailment signals.",
+      "triggers": [
+        "curtailment",
+        "deemed generation",
+        "curtailment tracker"
+      ],
+      "schedule": {
+        "monthly": true,
+        "day": 5,
+        "description": "Monthly on the 5th"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "meter_trueup": {
+      "name": "Meter True-Up",
+      "project_path": "modules/meter-trueup",
+      "script": "scripts/fetch_meter_readings.py",
+      "interpreter": "python",
+      "description": "Meter-vs-telemetry integrity watchdog. Fetches revenue-meter kWh from PowerTrack, compares against telemetry (performance_kpi_daily), and cross-checks against PPA invoices.",
+      "triggers": [
+        "meter trueup",
+        "meter reconciliation",
+        "meter integrity",
+        "trueup"
+      ],
+      "schedule": {
+        "day_of_month": 1,
+        "hour": 6,
+        "minute": 30,
+        "description": "Monthly on the 1st at 06:30"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "market_feed": {
+      "name": "Market Feed",
+      "project_path": "modules/market-feed",
+      "script": "scripts/run_market_feed.py",
+      "interpreter": "python",
+      "description": "ISO/utility nodal and wholesale price ingestion. Feeds live prices into dispatch and billing engines.",
+      "triggers": [
+        "market",
+        "nodal price",
+        "lmp",
+        "market feed"
+      ],
+      "schedule": {
+        "daily": true,
+        "hour": 6,
+        "minute": 0,
+        "description": "Daily 6 AM"
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    },
+    "om_case_agent": {
+      "name": "O&M Case Agent",
+      "project_path": "modules/om-manager",
+      "script": "scripts/8-case-agent.py",
+      "interpreter": "python",
+      "description": "Event-driven case agent: one pass per open ticket on new mail, telemetry runs and its own follow-up timers. Shadow by default; every vendor message is a draft a human sends.",
+      "triggers": [
+        "case agent",
+        "agent proposals",
+        "mail poll",
+        "follow-up timer"
+      ],
+      "schedule": {
+        "interval_minutes": 15,
+        "minute": 7,
+        "start_hour": 7,
+        "end_hour": 19
+      },
+      "requires_input_path": false,
+      "cloud_run": true
+    }
+  },
+  "schedule_enabled": true,
+  "timezone": "America/Los_Angeles",
+  "notifications": {
+    "email": "CHANGE_ME@example.com",
+    "send_daily_digest": true,
+    "digest_hour": 18
+  },
+  "database_path": "db/office-manager.db",
+  "log_dir": "logs",
+  "dashboard_port": 5050
+}

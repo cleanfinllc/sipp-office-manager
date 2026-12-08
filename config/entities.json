@@ -1,0 +1,30 @@
+{
+  "_note": "Entity (LLC/SPV) configuration - each legal entity with its business and financial parameters",
+  "entities": [
+    {
+      "id": "entity_001",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "portfolio_id": "port_1",
+      "payment_type": "sale_leaseback",
+      "region": "CA",
+      "ppa_rate_per_kwh": 0.15,
+      "system_kw_dc": 1000.0,
+      "cf_default_pct": 30.0,
+      "daylight_hours_default": 13.5,
+      "revenue_model": "ppa",
+      "monitoring_provider": "alsoenergy",
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME Solar",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_1",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    }
+  ]
+}

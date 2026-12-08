@@ -1,0 +1,6 @@
+name: sipp-gcp
+runtime: python
+description: SIPP Office Manager — GCP infrastructure
+
+# Config defaults are defined in __main__.py via config.get(..., default).
+# Stack-specific values live in Pulumi.{stack}.yaml.

@@ -1,0 +1,26 @@
+{
+  "_note": "File storage backend configuration. Google Drive is the default; GCS is used on Cloud Run when GCS_BUCKET is set.",
+
+  "backend": "gdrive",
+
+  "_backend_options": {
+    "gdrive": "Use the Google Drive API (default, local + cloud).",
+    "gcs": "Use a Google Cloud Storage bucket (Cloud Run deployments).",
+    "s3": "Use an AWS S3 bucket."
+  },
+
+  "gcs_bucket": null,
+  "_gcs_bucket_note": "GCS bucket name for cloud deployments (e.g., sipp-{company-id}-files). Leave null to use Google Drive.",
+
+  "gdrive_base_folder": "Company Drive Folder",
+  "gdrive_base_folder_id": "",
+  "_gdrive_base_folder_id_note": "Drive folder ID for the tenant root (required for shared drives). Leave empty for a My Drive name-based lookup.",
+
+  "paths": {
+    "invoices": "Invoices",
+    "statements": "Financial Statements/Bank Statements",
+    "reports": "Reports",
+    "pdfs": "PDFs",
+    "archive": "Archive"
+  }
+}

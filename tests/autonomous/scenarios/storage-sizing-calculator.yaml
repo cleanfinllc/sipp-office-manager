@@ -1,0 +1,37 @@
+id: storage-sizing-calculator
+title: 'Storage — sizing calculator: project company dropdown prefills and computes'
+risk: writes_scratch
+tab: storage
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the storage tab, then the Sizing Calculator sub-tab
+- 'select the first project company in #bess-site (options from /api/storage/site-defaults)'
+- override power/capacity with explicit values so the run is data-independent
+- 'click #bess-calc-btn and wait for the result'
+assertions:
+- '#bess-site lists the SPV project companies (linked dropdown, 2026-08-19 product fix)'
+- selecting a company prefills peak load / annual energy from measured or estimated data
+- POST /api/storage/size returns 200 with recommended kWh/kW
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/storage/size
+  expect_status: 200
+  note: select_first passes only on an image carrying the 2026-08-19 sizing-dropdown fix — against an
+    older revision this scenario fails with action_failed (select has no options), which is the correct
+    signal that production predates the fix
+cleanup: none
+actions:
+- click: '[data-storage-sub="sizing"]'
+- wait_ms: 1500
+- select_first: '#bess-site'
+- fill:
+    selector: '#bess-power'
+    value: '100'
+- fill:
+    selector: '#bess-capacity'
+    value: '200000'
+- fill:
+    selector: '#bess-duration'
+    value: '2'
+- click: '#bess-calc-btn'
+- wait_ms: 4000

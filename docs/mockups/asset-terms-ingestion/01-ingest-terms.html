@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Ingest Terms</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#131b2e; --border:#1e294b; --txt:#e2e8f0;
+    --dim:#64748b; --muted:#94a3b8; --soft:#b9c5dc;
+    --ok:#4ade80; --warn:#fbbf24; --err:#f87171; --info:#60a5fa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  body{background:var(--bg);color:var(--txt);padding:22px;min-height:100vh;font-size:14px}
+  .mock-tag{position:fixed;top:0;right:0;background:#7c3aed;color:#fff;font-size:10px;
+    letter-spacing:.1em;padding:3px 10px;border-radius:0 0 0 8px;z-index:50}
+  .wrap{max-width:1180px;margin:0 auto}
+  /* Header */
+  header{margin-bottom:16px}
+  .breadcrumb{font-size:11px;color:var(--dim);margin-bottom:6px}
+  .title-row{display:flex;align-items:center;gap:12px}
+  h1{font-size:20px;font-weight:700;letter-spacing:.02em}
+  .sub{font-size:12px;color:var(--muted)}
+  /* Sub-tabs */
+  .subtab{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 18px;border-bottom:1px solid var(--border);padding-bottom:10px}
+  .st{font-size:12px;padding:6px 13px;border-radius:7px;color:var(--muted);border:1px solid transparent;cursor:pointer;background:transparent}
+  .st:hover{color:var(--txt);background:#17203a}
+  .st.active{background:#1e3a5f;color:#60a5fa;border-color:#3b82f6}
+  .st.new{color:var(--warn);font-weight:600}
+  .st.new.active{background:#3a2e1e;color:var(--warn);border-color:#b45309}
+  /* KPI strip */
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px 16px;text-align:center;min-width:108px}
+  .kpi .n{font-size:19px;font-weight:700;line-height:1.1}
+  .kpi .l{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+  /* Dropzone */
+  .drop{border:1.5px dashed #33448a;border-radius:10px;background:#111a30;padding:26px 18px;text-align:center;margin-bottom:18px}
+  .drop .icon{font-size:26px;margin-bottom:6px}
+  .drop .main{font-size:14px;color:var(--soft)}
+  .drop .btn{border:1px solid #3b82f6;background:#1e3a5f;color:#60a5fa;border-radius:6px;padding:6px 14px;font-size:12.5px;cursor:pointer;margin:0 6px}
+  .drop .btn.ghost{border-color:#475569;background:#17203a;color:var(--muted)}
+  .drop .accepted{font-size:11px;color:var(--dim);margin-top:10px}
+  /* Registry */
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border)}
+  .panel-h .t{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+  .panel-h .hint{font-size:11px;color:var(--dim)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;
+     padding:9px 14px;border-bottom:1px solid var(--border);background:#101a2e}
+  td{padding:10px 14px;border-bottom:1px solid #16203a}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#141e38}
+  .cb{width:15px;height:15px;accent-color:#3b82f6;cursor:pointer}
+  .file{display:flex;align-items:center;gap:8px}
+  .ext{font-size:9px;font-weight:700;color:#fff;border-radius:4px;padding:2px 5px;background:#33448a}
+  .ext.xlsx{background:#1d6f42}.ext.pdf{background:#b91c1c}.ext.docx{background:#1d4ed8}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:600}
+  .b-upload{background:#17203a;color:var(--muted);border:1px solid #33448a}
+  .b-extract{background:#312e1a;color:#fde68a;border:1px solid #a16207}
+  .b-review{background:#3a2e1e;color:var(--warn);border:1px solid #b45309}
+  .b-applied{background:#14301e;color:var(--ok);border:1px solid #166534}
+  .b-failed{background:#3a1e1e;color:var(--err);border:1px solid #991b1b}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .spin{width:11px;height:11px;border:2px solid #fde68a;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .dim{color:var(--dim)} .meta{font-size:11px;color:var(--dim)}
+  .chkbox{text-align:center;width:38px}
+  /* Legend + batch bar */
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--border)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .batch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border);background:#101a2e}
+  .bbtn{border-radius:6px;padding:7px 13px;font-size:12px;cursor:pointer;font-weight:600}
+  .bbtn.primary{background:#1e3a5f;border:1px solid #3b82f6;color:#60a5fa}
+  .bbtn.success{background:#14301e;border:1px solid #166534;color:var(--ok)}
+  .bbtn:disabled{opacity:.45;cursor:not-allowed}
+  .spacer{flex:1}
+</style>
+</head>
+<body>
+<div class="mock-tag">MOCKUP v0 · UI-1 Ingest Terms</div>
+<div class="wrap">
+  <header>
+    <div class="breadcrumb">Capital & Finance</div>
+    <div class="title-row"><h1>Asset Terms — AI Ingestion</h1>
+      <span class="sub">Upload contract packs · AI extracts fields · review & apply to database</span></div>
+    <div class="subtab">
+      <span class="st">Asset Terms</span>
+      <span class="st">Debt</span>
+      <span class="st">DSCR</span>
+      <span class="st">Tax Equity</span>
+      <span class="st">Reserves</span>
+      <span class="st">Budget</span>
+      <span class="st">Lender Packs</span>
+      <span class="st new active">● Ingest Terms</span>
+      <span class="st new">Ingestion QA</span>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n" style="color:#e2e8f0">12</div><div class="l">Documents</div></div>
+    <div class="kpi"><div class="n" style="color:var(--warn)">7</div><div class="l">Pending Review</div></div>
+    <div class="kpi"><div class="n" style="color:var(--ok)">4</div><div class="l">Applied</div></div>
+    <div class="kpi"><div class="n" style="color:var(--err)">1</div><div class="l">Failed</div></div>
+    <div class="kpi"><div class="n" style="color:var(--info)">86</div><div class="l">Fields Proposed</div></div>
+    <div class="kpi"><div class="n" style="color:var(--info)">91%</div><div class="l">Ø Confidence</div></div>
+  </div>
+
+  <div class="drop">
+    <div class="icon">⬆</div>
+    <div class="main">Drag & drop files here, or <button class="btn">Browse files…</button> <button class="btn ghost">📁 Pick from Drive</button></div>
+    <div class="accepted">Accepted: .xlsx · .xls · .pdf · .docx &nbsp;|&nbsp; Auto-detect category: PPA / Site Lease / Financing</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><span class="t">Document Registry</span><span class="hint">12 documents · newest first</span></div>
+    <table>
+      <thead>
+        <tr><th class="chkbox"></th><th>File</th><th>LLC / Project</th><th>Category</th><th>Size</th><th>Status</th><th>By / When</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="chkbox"><input type="checkbox" class="cb" checked></td>
+          <td><div class="file"><span class="ext pdf">PDF</span> PPA_Acme_2024_Executed.pdf</div></td>
+          <td>Acme Solar LLC</td><td>PPA</td><td class="dim">3.1 MB</td>
+          <td><span class="badge b-review"><span class="dot"></span>Review</span></td>
+          <td class="meta">operator · 12:02</td>
+          <td><a style="color:var(--info);font-size:11px;cursor:pointer">Review →</a></td>
+        </tr>
+        <tr>
+          <td class="chkbox"><input type="checkbox" class="cb" checked></td>
+          <td><div class="file"><span class="ext pdf">PDF</span> Lease_Maplewood_Amend1.pdf</div></td>
+          <td>Maplewood LLC</td><td>Lease</td><td class="dim">8.4 MB</td>
+          <td><span class="badge b-review"><span class="dot"></span>Review</span></td>
+          <td class="meta">operator · 11:47</td>
+          <td><a style="color:var(--info);font-size:11px;cursor:pointer">Review →</a></td>
+        </tr>
+        <tr>
+          <td class="chkbox"><input type="checkbox" class="cb"></td>
+          <td><div class="file"><span class="ext pdf">PDF</span> TELPA_TermSheet_FinCo.pdf</div></td>
+          <td class="dim">— auto-detect —</td><td>Financing</td><td class="dim">2.2 MB</td>
+          <td><span class="badge b-extract"><span class="spin"></span>Extracting</span></td>
+          <td class="meta">— · 11:40</td>
+          <td class="dim">Gemini → DeepSeek</td>
+        </tr>
+        <tr>
+          <td class="chkbox"><input type="checkbox" class="cb"></td>
+          <td><div class="file"><span class="ext xlsx">XLSX</span> Debt_Schedule_Model.xlsx</div></td>
+          <td>All entities</td><td>Financing</td><td class="dim">1.1 MB</td>
+          <td><span class="badge b-applied"><span class="dot"></span>Applied</span></td>
+          <td class="meta">admin · Jul 31</td>
+          <td><a style="color:var(--ok);font-size:11px;cursor:pointer">View audit →</a></td>
+        </tr>
+        <tr>
+          <td class="chkbox"><input type="checkbox" class="cb"></td>
+          <td><div class="file"><span class="ext docx">DOCX</span> MSA_Master_Services.docx</div></td>
+          <td>Portfolio-wide</td><td>PPA</td><td class="dim">0.4 MB</td>
+          <td><span class="badge b-failed"><span class="dot"></span>Failed</span></td>
+          <td class="meta">admin · Jul 30</td>
+          <td><a style="color:var(--err);font-size:11px;cursor:pointer" title="No PPA clause structure recognized">Details ⚠</a></td>
+        </tr>
+        <tr>
+          <td class="chkbox"><input type="checkbox" class="cb"></td>
+          <td><div class="file"><span class="ext pdf">PDF</span> PPA_Cedar_Op_School.pdf</div></td>
+          <td>Cedar Opportunity School</td><td>PPA</td><td class="dim">5.6 MB</td>
+          <td><span class="badge b-review"><span class="dot"></span>Review</span></td>
+          <td class="meta">operator · Jul 28</td>
+          <td><a style="color:var(--info);font-size:11px;cursor:pointer">Review →</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="legend">
+      <span><span class="dot" style="color:var(--muted)"></span>Uploaded</span>
+      <span><span class="spin" style="border-color:#fde68a;border-top-color:transparent"></span>Extracting</span>
+      <span><span class="dot" style="color:var(--warn)"></span>Review</span>
+      <span><span class="dot" style="color:var(--ok)"></span>Applied</span>
+      <span><span class="dot" style="color:var(--err)"></span>Failed</span>
+    </div>
+    <div class="batch">
+      <input type="checkbox" class="cb" title="Select all"> <span class="meta">Select all</span>
+      <button class="bbtn success">✓ Approve selected</button>
+      <button class="bbtn primary">⇩ Apply approved → DB</button>
+      <span class="spacer"></span>
+      <span class="meta">6 of 12 selected · 2 ready to apply</span>
+    </div>
+  </div>
+
+  <div style="margin-top:14px;font-size:11px;color:var(--dim)">
+    Every extraction is human-reviewable before write. Nothing is auto-written to <code style="color:var(--muted)">contracts</code>, <code style="color:var(--muted)">ppa_rate_schedule</code>,
+    <code style="color:var(--muted)">sale_leasebacks</code>, <code style="color:var(--muted)">tax_equity_partnerships</code> or <code style="color:var(--muted)">debt_instruments</code> until you
+    approve the proposed fields. File registry stores SHA-256 + source Drive id for audit.
+  </div>
+</div>
+</body>
+</html>

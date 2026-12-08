@@ -1,0 +1,13 @@
+{
+  "_comment": "PPA rate schedule templates",
+  "schedules": [
+    {
+      "project_co": "Example LLC",
+      "effective_date": "2024-01-01",
+      "structure": "flat",
+      "base_rate_per_kwh": 0.08,
+      "escalator_pct": 2.0,
+      "escalator_anniversary": "01-01"
+    }
+  ]
+}

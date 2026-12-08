@@ -1,0 +1,17 @@
+id: shell-rbac-hidden-tabs
+title: Shell — RBAC-hidden tabs stay hidden for a limited user
+risk: read_only
+tab: shell
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- note the set of visible [data-tab] panels
+- confirm no tab the session user lacks permission for is rendered
+assertions:
+- the visible tab set matches the session user's roles (no hidden-permission tab leaks)
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/stats
+  expect_status: 200
+  note: 'measured from browser capture 2026-08-19: was /api/auth/me — never fired under bearer-header
+    IAP auth; the RBAC assertion is browser-side'
+cleanup: none

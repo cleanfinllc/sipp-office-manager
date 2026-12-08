@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Extraction Review</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#131b2e; --border:#1e294b; --txt:#e2e8f0;
+    --dim:#64748b; --muted:#94a3b8; --soft:#b9c5dc;
+    --ok:#4ade80; --warn:#fbbf24; --err:#f87171; --info:#60a5fa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  body{background:rgba(2,6,23,.72);color:var(--txt);min-height:100vh;font-size:14px;display:flex;justify-content:center;padding:26px 16px}
+  .mock-tag{position:fixed;top:0;right:0;background:#7c3aed;color:#fff;font-size:10px;letter-spacing:.1em;padding:3px 10px;border-radius:0 0 0 8px;z-index:50}
+  .overlay{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:1180px;width:100%;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55);display:flex;flex-direction:column}
+  /* Header */
+  .ov-h{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border);background:#101a2e}
+  .ov-h .doc{font-weight:700;font-size:15px}
+  .ov-h .models{font-size:11px;color:var(--dim);margin-top:2px}
+  .ov-h .models b{color:var(--muted);font-weight:600}
+  .spacer{flex:1}
+  .btn{border-radius:6px;padding:7px 13px;font-size:12px;cursor:pointer;font-weight:600;border:1px solid}
+  .btn.ghost{background:transparent;border-color:#33448a;color:var(--muted)}
+  .btn.primary{background:#1e3a5f;border-color:#3b82f6;color:#60a5fa}
+  .btn.success{background:#14301e;border-color:#166534;color:var(--ok)}
+  .btn.danger{background:#3a1e1e;border-color:#991b1b;color:var(--err)}
+  /* Body: split */
+  .ov-body{display:grid;grid-template-columns:minmax(300px,380px) 1fr;min-height:520px}
+  .src{border-right:1px solid var(--border);background:#0d1526;display:flex;flex-direction:column}
+  .src-tab{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+  .pg-nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .pg-nav button{background:#17203a;border:1px solid #33448a;color:var(--muted);border-radius:5px;padding:2px 8px;cursor:pointer;font-size:11px}
+  .pdf-page{flex:1;background:#0a1122;margin:14px;border:1px solid #17203a;border-radius:8px;overflow:hidden;font-size:10px;color:#475;
+    display:flex;flex-direction:column}
+  .pdf-para{padding:10px 14px;border-bottom:1px solid #0d1730;color:#51607d;line-height:1.55;font-size:10.5px}
+  .pdf-para .hl{background:#3a2e1e;color:var(--warn);border-radius:2px;padding:0 2px}
+  .pdf-para .hl2{background:#14301e;color:var(--ok);border-radius:2px;padding:0 2px}
+  .pdf-footer{border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:8px}
+  .pdf-footer a{color:var(--info);font-size:11px;cursor:pointer}
+  .pdf-footer .dim{color:var(--dim)}
+  /* Right: proposals */
+  .props{padding:14px 16px 8px;overflow-y:auto}
+  .section{border:1px solid var(--border);border-radius:9px;margin-bottom:12px;background:#101a2e;overflow:hidden}
+  .sec-h{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid #16203a;cursor:pointer}
+  .sec-h .cnt{color:var(--dim);font-weight:600;font-size:10px}
+  .sec-h .caret{color:var(--dim)}
+  /* Field row */
+  .field{padding:9px 13px;border-bottom:1px solid #14203a;display:flex;flex-direction:column;gap:4px}
+  .field:last-child{border-bottom:none}
+  .f-top{display:flex;align-items:center;gap:8px}
+  .f-name{font-size:12px;font-weight:600;color:var(--txt);width:130px;flex:none}
+  .f-proposed{font-size:12px;color:var(--ok);font-weight:700}
+  .f-current{font-size:12px;color:var(--dim);text-decoration:line-through;text-decoration-color:#7f1d1d}
+  .f-same{font-size:12px;color:var(--muted)}
+  .f-actions{margin-left:auto;display:flex;gap:5px}
+  .act{width:25px;height:25px;border-radius:6px;border:1px solid #33448a;background:#17203a;color:var(--muted);cursor:pointer;font-size:12px;line-height:1}
+  .act.approve:hover{background:#14301e;border-color:#166534;color:var(--ok)}
+  .act.reject:hover{background:#3a1e1e;border-color:#991b1b;color:var(--err)}
+  .act.edit:hover{background:#1e3a5f;border-color:#3b82f6;color:var(--info)}
+  .f-source{font-size:10.5px;color:var(--dim);padding-left:138px}
+  .f-source .ref{color:var(--info)}
+  .conf{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px;padding-left:138px}
+  .bar{width:64px;height:5px;border-radius:3px;background:#1a2540;overflow:hidden;display:inline-block;vertical-align:middle}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#4ade80);border-radius:3px}
+  .conf-badge{font-size:9px;background:#14301e;color:var(--ok);border:1px solid #166534;border-radius:999px;padding:1px 7px;font-weight:700}
+  .conf-badge.low{background:#3a2e1e;color:var(--warn);border-color:#b45309}
+  .conf-badge.conflict{background:#3a1e1e;color:var(--err);border-color:#991b1b}
+  /* Footer */
+  .ov-f{display:flex;align-items:center;gap:9px;padding:12px 18px;border-top:1px solid var(--border);background:#101a2e}
+  .ov-f .meta{font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="mock-tag">MOCKUP v0 · UI-2 Extraction Review</div>
+
+<div class="overlay">
+  <div class="ov-h">
+    <div>
+      <div class="doc">PPA_Acme_2024_Executed.pdf</div>
+      <div class="models">Gemini 2.5 Flash → <b>DeepSeek R1</b> · extracted 10:42 · avg confidence 91%</div>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn ghost">↻ Re-extract</button>
+    <button class="btn ghost">⬇ Download original</button>
+    <button class="btn ghost">✖ Close</button>
+  </div>
+
+  <div class="ov-body">
+    <!-- LEFT: source preview -->
+    <div class="src">
+      <div class="src-tab">
+        <span style="color:var(--txt);font-weight:600">📄 Source preview</span>
+        <span class="pg-nav">
+          <button>◀</button><span>page 7 of 14</span><button>▶</button>
+        </span>
+      </div>
+      <div class="pdf-page">
+        <div class="pdf-para" style="font-weight:700;color:#8fa3c0">§3.2 Energy Price</div>
+        <div class="pdf-para">During each Contract Year, Buyer shall pay Seller a price per kWh equal to the
+          base contract price then in effect. The initial base contract price is
+          <span class="hl">$0.0850 per kWh</span>, subject to an annual escalation of
+          <span class="hl">2.0%</span>, effective on the <span class="hl2">Escalator Anniversary</span>
+          (January 1 of each Contract Year).</div>
+        <div class="pdf-para">Notwithstanding the foregoing, the price per kWh shall not be less than
+          <span class="hl">$0.060</span> nor greater than <span class="hl">$0.120</span> per kWh
+          (the "Floor Rate" and "Ceiling Rate").</div>
+        <div class="pdf-para">…the price structure shall be <span class="hl2">tiered</span> in accordance with
+          Exhibit B, comprising five (5) tiers based on monthly delivery quantity…</div>
+        <div class="pdf-para" style="color:#3f4d68">Lorem ipsum dolor sit amet, consectetur adipiscing elit…
+          (residual contract boilerplate)</div>
+      </div>
+      <div class="pdf-footer">
+        <a>☁ Open in Drive</a>
+        <a>⬇ PDF original</a>
+        <span class="spacer"></span><span class="dim">OCR via Gemini document ingest</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: proposals -->
+    <div class="props">
+      <div class="section">
+        <div class="sec-h"><span>▾ PPA Terms</span><span class="cnt">5 proposals</span><span class="caret">∨</span></div>
+
+        <div class="field">
+          <div class="f-top">
+            <span class="f-name">Rate</span>
+            <span class="f-proposed">$0.0850/kWh</span>
+            <span class="f-current">$0.08/kWh</span>
+            <span class="f-actions">
+              <button class="act approve" title="Approve">✓</button>
+              <button class="act reject" title="Reject">✗</button>
+              <button class="act edit" title="Edit">✎</button>
+            </span>
+          </div>
+          <div class="conf"><span>Confidence</span><span class="bar"><i style="width:91%"></i></span>
+            <span class="conf-badge">91%</span></div>
+          <div class="f-source">“…price per kWh equal to <u>$0.0850 per kWh</u>…" · <span class="ref">§3.2 · p.7</span></div>
+        </div>
+
+        <div class="field">
+          <div class="f-top">
+            <span class="f-name">Escalator</span>
+            <span class="f-proposed">2.0%/yr</span>
+            <span class="f-current">2.0%/yr</span>
+            <span class="f-actions">
+              <button class="act approve" title="Approve">✓</button>
+              <button class="act reject" title="Reject">✗</button>
+              <button class="act edit" title="Edit">✎</button>
+            </span>
+          </div>
+          <div class="conf"><span>Confidence</span><span class="bar"><i style="width:98%"></i></span>
+            <span class="conf-badge">98%</span></div>
+          <div class="f-source">“…annual escalation of <u>2.0%</u>…" · <span class="ref">§3.2 · p.7</span> · unchanged</div>
+        </div>
+
+        <div class="field">
+          <div class="f-top">
+            <span class="f-name">Floor / Ceiling</span>
+            <span class="f-proposed">$0.060 / $0.120</span>
+            <span class="f-same">— not currently stored —</span>
+            <span class="f-actions">
+              <button class="act approve" title="Approve">✓</button>
+              <button class="act reject" title="Reject">✗</button>
+              <button class="act edit" title="Edit">✎</button>
+            </span>
+          </div>
+          <div class="conf"><span>Confidence</span><span class="bar"><i style="width:84%"></i></span>
+            <span class="conf-badge">84%</span></div>
+          <div class="f-source">“…not be less than <u>$0.060</u> nor greater than <u>$0.120</u>…" · <span class="ref">§3.2 · p.7</span></div>
+        </div>
+
+        <div class="field">
+          <div class="f-top">
+            <span class="f-name">Structure</span>
+            <span class="f-proposed">tiered (5 tiers)</span>
+            <span class="f-same">— not currently stored —</span>
+            <span class="f-actions">
+              <button class="act approve" title="Approve">✓</button>
+              <button class="act reject" title="Reject">✗</button>
+              <button class="act edit" title="Edit">✎</button>
+            </span>
+          </div>
+          <div class="conf"><span>Confidence</span><span class="bar"><i style="width:73%"></i></span>
+            <span class="conf-badge low">73% · needs check</span></div>
+          <div class="f-source">“…price structure shall be <u>tiered</u>…Exhibit B, five (5) tiers…" · <span class="ref">§3.2 · p.7</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-h"><span>▾ Production Guarantee</span><span class="cnt">2 proposals</span><span class="caret">∨</span></div>
+        <div class="field">
+          <div class="f-top">
+            <span class="f-name">Guarantee</span>
+            <span class="f-proposed">1,000,000 kWh/yr</span>
+            <span class="f-current">950,000 kWh/yr</span>
+            <span class="conf-badge conflict">CONFLICT</span>
+            <span class="f-actions">
+              <button class="act approve" title="Approve">✓</button>
+              <button class="act reject" title="Reject">✗</button>
+              <button class="act edit" title="Edit">✎</button>
+            </span>
+          </div>
+          <div class="conf"><span>Confidence</span><span class="bar"><i style="width:64%"></i></span>
+            <span class="conf-badge low">64% · conflict</span></div>
+          <div class="f-source">“…minimum annual energy production of <u>1,000,000 kWh</u>…" · <span class="ref">§7.1 · p.12</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-h"><span>▾ Key Dates</span><span class="cnt">1 proposal</span><span class="caret">∨</span></div>
+        <div class="field">
+          <div class="f-top">
+            <span class="f-name">Escalator Anniv.</span>
+            <span class="f-proposed">Jan 1</span>
+            <span class="f-same">— not currently stored —</span>
+            <span class="f-actions">
+              <button class="act approve" title="Approve">✓</button>
+              <button class="act reject" title="Reject">✗</button>
+              <button class="act edit" title="Edit">✎</button>
+            </span>
+          </div>
+          <div class="conf"><span>Confidence</span><span class="bar"><i style="width:96%"></i></span>
+            <span class="conf-badge">96%</span></div>
+          <div class="f-source">“…effective on the <u>Escalator Anniversary</u> (January 1…)…" · <span class="ref">§3.2 · p.7</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov-f">
+    <button class="btn success">✓ Approve visible (9)</button>
+    <button class="btn danger">✗ Reject rest</button>
+    <button class="btn primary">⇩ Apply approved → DB</button>
+    <span class="spacer"></span>
+    <span class="meta">9 approved · 2 pending · field-level audit retained</span>
+  </div>
+</div>
+</body>
+</html>

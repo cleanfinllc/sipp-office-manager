@@ -1,0 +1,39 @@
+[project]
+name = "sipp-office-manager"
+version = "1.0.0"
+description = "AI agent for solar asset management: an orchestrator supervising 25 operations agents."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "CleanFin LLC" }]
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+# Vendored, code-generated Pulumi SDK (pinned Container Apps API version,
+# committed during the W10 live run) — generated code, never lint it.
+extend-exclude = ["infra/azure/sdks"]
+
+[tool.ruff.lint]
+# The enforced rule set, stated EXPLICITLY — it used to be left implicit.
+#
+# Ruff's default set is not a constant. Measured 2026-09-24 on ruff 0.16.8:
+# `ruff check .` reported 2810 findings on code that had not changed, from rules
+# this repo never opted into — BLE001 (918), I001 (491), S110 (201), DTZ005
+# (122), RUF100 (117), UP045 (107), PLW1510 (106), FURB167 (85), LOG015 (79),
+# PERF102, TRY401, RUF012, ... An implicit rule set is a gate that moves
+# underneath you and reports a codebase-wide regression that did not happen.
+# So it is pinned here, requirements-dev.txt bounds the ruff version, and the
+# `lint` phase of scripts/local-ci.sh runs `ruff check .` (this is also what
+# tests/test_lint.py asserts). CI runs locally, not on GitHub.
+#
+# The codebase is lint-clean against THIS set — `ruff check .` passes.
+select = ["E4", "E7", "E9", "F"]
+ignore = [
+    "E402",  # sys.path bootstrap before imports — standard pattern in this repo's scripts
+    "E701",  # one-line `if x: y` — legacy style debt, burn down opportunistically
+    "E702",  # statements joined by semicolon — legacy style debt
+    "E741",  # ambiguous single-letter names (l, I) in legacy loops
+    "F841",  # unused local variables in legacy modules — style debt, not auto-fixed
+]

@@ -1,0 +1,42 @@
+{
+  "_note": "Bank configuration for cash management - bank login details and entity account mappings",
+  
+  "banks": [
+    {
+      "id": "bank_1",
+      "name": "SunWest Bank",
+      "type": "playwright",
+      "login_url": "https://sunwest.olbanking.com/smallbusiness/auth",
+      "username": "CHANGE_ME",
+      "account_nav_note": "After login: navigate to Accounts > [Project Co] to view balances",
+      "_password_note": "Do NOT store password here — enter it manually each run"
+    },
+    {
+      "id": "bank_2",
+      "name": "F&M Bank",
+      "type": "playwright",
+      "login_url": "https://ezbanking.fmbonline.com/login",
+      "username": "CHANGE_ME",
+      "account_nav_note": "After login: navigate to Accounts > [Project Co] to view balances",
+      "_password_note": "Do NOT store password here — enter it manually each run"
+    },
+    {
+      "id": "bank_3",
+      "name": "Bluevine",
+      "type": "playwright",
+      "login_url": "https://app.bluevine.com/login/login",
+      "username": "CHANGE_ME@example.com",
+      "account_nav_note": "After login: navigate to Accounts > [Project Co] to view balances",
+      "_password_note": "Do NOT store password here — enter it manually each run"
+    },
+    {
+      "id": "bank_4",
+      "name": "NBKC",
+      "type": "playwright",
+      "login_url": "https://nbkc.com",
+      "username": "CHANGE_ME",
+      "account_nav_note": "CHANGE_ME corporate checking account",
+      "_password_note": "Do NOT store password here — enter it manually each run"
+    }
+  ]
+}

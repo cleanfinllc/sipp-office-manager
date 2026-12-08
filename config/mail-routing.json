@@ -1,0 +1,46 @@
+{
+  "_comment": [
+    "Gmail AR/AP intake routing. Read via config_loader.get_config('mail-routing');",
+    "real values live in config/local/mail-routing.json (gitignored).",
+    "",
+    "The tenant's own domain is NOT listed here — it is derived from",
+    "config/tenant.json -> oauth_allowed_domain, so there is one definition.",
+    "AP label names are NOT listed here either — they come from the ap-checker",
+    "module config (gmail.source_label / gmail.completed_label).",
+    "",
+    "ar.subject_phrase is the discriminator between AR and AP. It is a SUBJECT",
+    "phrase, never a sender: the invoice generator also emits a few hundred",
+    "non-invoice reports a year (Site Uptime, Inverter Capacity Factors,",
+    "Production Summary), and a from:-only rule floods AR with them.",
+    "",
+    "ar.originator_domains are the domains that ISSUE invoices to PPA customers.",
+    "Anything matching the subject phrase from one of these is an invoice we",
+    "sent; anything else matching it is a customer reply. Keyed on the DOMAIN,",
+    "not on named senders, so a new colleague who starts invoicing is handled",
+    "without a code change.",
+    "",
+    "ap.subject_terms feed the second AP filter arm, the one that carries no",
+    "attachment requirement. Portal-style vendors (ERP, accounting SaaS) send a",
+    "link rather than a PDF and are invisible to an attachment-gated filter."
+  ],
+  "ar": {
+    "labels": {
+      "parent": "CHANGE_ME-ar",
+      "invoices": "CHANGE_ME-ar/Invoices",
+      "responses": "CHANGE_ME-ar/Responses",
+      "paid": "CHANGE_ME-ar/Paid"
+    },
+    "label_colors": {
+      "parent": ["#16a765", "#ffffff"],
+      "invoices": ["#16a765", "#ffffff"],
+      "responses": ["#43d692", "#000000"],
+      "paid": ["#b9e4d0", "#000000"]
+    },
+    "subject_phrase": "PPA Invoice",
+    "originator_domains": ["CHANGE_ME.com"],
+    "keep_in_inbox": true
+  },
+  "ap": {
+    "subject_terms": ["invoice", "bill", "statement", "past due", "remittance"]
+  }
+}

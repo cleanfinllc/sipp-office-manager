@@ -1,0 +1,9 @@
+{
+  "_comment": "Monitoring configuration for multi-OEM data ingestion",
+  "oem_adapters": {
+    "alsoenergy": {"type": "powertrack_mcp", "enabled": true},
+    "solaredge": {"type": "api", "base_url": "https://monitoringapi.solaredge.com", "enabled": false},
+    "enphase": {"type": "api", "base_url": "https://api.enphaseenergy.com/api/v2", "enabled": false}
+  },
+  "pr_alerts": {"threshold_pct": 75, "notify_roles": ["analyst", "field_ops"]}
+}

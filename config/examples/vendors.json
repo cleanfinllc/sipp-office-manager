@@ -1,0 +1,140 @@
+{
+  "_note": "O&M vendor contacts and site assignments — ILLUSTRATIVE SAMPLE ONLY. Every company, contact and phone below is fictional. Real vendor details are third-party PII and belong in config/local/vendors.json (gitignored), never here.",
+  "_site_assignments_note": "site_assignments accepts either (a) individual site_id values, or (b) an entity_id to cover all sites in that LLC. Mix and match is fine. Leave empty [] if vendor is portfolio-wide or not a field dispatch vendor.",
+  "_phone_note": "Sample numbers use the 555-01xx range, reserved for fictional use.",
+
+  "vendors": [
+    {
+      "id": "vendor_001",
+      "company_name": "Example Electrical Design",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0101",
+      "specialty": "Electrical/Equipment",
+      "site_ids": [],
+      "entity_ids": ["entity_001", "entity_002", "entity_003", "entity_004", "entity_005", "entity_006", "entity_007", "entity_008"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_002",
+      "company_name": "Example Electric Services",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0102",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": ["entity_002", "entity_006"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_003",
+      "company_name": "Example Pest Management",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0103",
+      "specialty": "Vegetation/Pest Control",
+      "site_ids": [],
+      "entity_ids": ["entity_005"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_004",
+      "company_name": "Example Monitoring Platform",
+      "contact_name": "Support Desk",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0104",
+      "specialty": "Monitoring/Software",
+      "site_ids": [],
+      "entity_ids": ["entity_001", "entity_002", "entity_003", "entity_004", "entity_005", "entity_006", "entity_007", "entity_008"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_005",
+      "company_name": "Example Solar O&M",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0105",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": ["entity_005"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_006",
+      "company_name": "Example Panel Washing Co",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0106",
+      "specialty": "Panel Washing",
+      "site_ids": [],
+      "entity_ids": ["entity_001", "entity_002", "entity_003", "entity_006", "entity_007"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_007",
+      "company_name": "Example Renewable Energy",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0107",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": ["entity_004"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_008",
+      "company_name": "Example Array Cleaning",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0108",
+      "specialty": "Panel Washing",
+      "site_ids": [],
+      "entity_ids": ["entity_005"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_009",
+      "company_name": "Example Field Services",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0109",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": ["entity_007", "entity_001"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_010",
+      "company_name": "Example Landscaping",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0110",
+      "specialty": "Vegetation/Pest Control",
+      "site_ids": [],
+      "entity_ids": ["entity_005"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_011",
+      "company_name": "Example State Electric",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0111",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": ["entity_003"],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_012",
+      "company_name": "Example Island O&M",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0112",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": ["entity_008"],
+      "primary_for_entity_ids": []
+    }
+  ]
+}

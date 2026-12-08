@@ -1,0 +1,71 @@
+{
+  "_note": "Monthly lease/loan payment schedule due on the 25th of each month",
+  "payments": {
+    "2026-04": [
+      {
+        "entity_id": "entity_001",
+        "payment_type": "sale_leaseback",
+        "amount": 24000.0,
+        "payee": "BANK_A",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_002",
+        "payment_type": "sale_leaseback",
+        "amount": 18250.0,
+        "payee": "BANK_A",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_003",
+        "payment_type": "sale_leaseback",
+        "amount": 64000.0,
+        "payee": "BANK_B",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_004",
+        "payment_type": "sale_leaseback",
+        "amount": 5000.0,
+        "payee": "BANK_B",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_005",
+        "payment_type": "sale_leaseback",
+        "amount": 17000.0,
+        "payee": "BANK_A",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_006",
+        "payment_type": "sale_leaseback",
+        "amount": 2750.0,
+        "payee": "BANK_B",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_007",
+        "payment_type": "sale_leaseback",
+        "amount": 5750.0,
+        "payee": "BANK_A",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_008",
+        "payment_type": "loan",
+        "amount": 15000.0,
+        "payee": "LENDER_C",
+        "due_day": 25,
+        "notes": ""
+      }
+    ]
+  }
+}

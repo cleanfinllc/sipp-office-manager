@@ -1,0 +1,6 @@
+config:
+  aws:region: us-east-1
+  sipp:region: us-east-1
+  sipp:tenantId: acme
+  sipp:adminEmail: admin@acmesolar.com
+  # sipp:dbPassword — set with: pulumi config set --secret sipp:dbPassword <password> --stack acme

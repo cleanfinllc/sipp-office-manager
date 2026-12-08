@@ -1,0 +1,43 @@
+{
+  "_note": "Equipment map for the monitoring provider layer. Physical sites come from sites.json; each site's DEFAULT binding derives from its entity's monitoring_provider in entities.json. This file adds provider budgets, credential refs, and EXTRA bindings (second feeds, per-site overrides). Synced to om_db (physical_sites, monitoring_sources) by scripts/sync_energy_sources.py. Real tenant copy lives in config/local/ (gitignored).",
+  "defaults": {
+    "credential_refs": {
+      "alsoenergy": "alsoenergy/main",
+      "enphase": "enphase/main",
+      "tesla": "tesla/main",
+      "solaredge": "solaredge/main",
+      "sma": "sma/main"
+    }
+  },
+  "bindings": [
+    {
+      "_note": "Extra/override bindings. site = sites.json id. role 'crosscheck' = second feed compared against the primary; report-only.",
+      "site": "site_001",
+      "provider": "CHANGE_ME",
+      "external_site_id": "CHANGE_ME",
+      "priority": 2,
+      "role": "crosscheck"
+    }
+  ],
+  "solaredge_api_keys": {
+    "_note": "Per-site SolarEdge API keys (ONE KEY PER SITE), keyed by the SolarEdge site id carried in the binding's external_site_id. resolver._solaredge_key_for reads this file before the SOLAREDGE_API_KEY_<siteId> env/secret fallbacks. Keys are secrets — the real tenant copy lives in config/local/ (gitignored); never put a real key in this tracked template.",
+    "CHANGE_ME_solaredge_site_id": "CHANGE_ME"
+  },
+  "site_timezones": {
+    "_note": "IANA timezone per sites.json id; sites absent here default to America/Los_Angeles. Replaces the hardcoded CDT/PR site sets.",
+    "site_001": "CHANGE_ME"
+  },
+  "providers": {
+    "solaredge": {
+      "daily_request_budget_per_site": 250,
+      "max_concurrent": 3
+    },
+    "enphase": {
+      "monthly_call_budget": 9000
+    },
+    "sma": {
+      "environment": "sandbox",
+      "_note": "sandbox | production. Production needs per-plant owner consent (scripts/sma_consent.py)."
+    }
+  }
+}

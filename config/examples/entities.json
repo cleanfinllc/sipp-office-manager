@@ -1,0 +1,173 @@
+{
+  "_note": "Entity (LLC/SPV) configuration - each legal entity with its business and financial parameters",
+  "entities": [
+    {
+      "id": "entity_001",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "CA",
+      "ppa_rate_per_kwh": 0.2,
+      "system_kw_dc": 1150.0,
+      "cf_default_pct": 30.0,
+      "daylight_hours_default": 13.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_2",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_002",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "CA",
+      "ppa_rate_per_kwh": 0.125,
+      "system_kw_dc": 1200.0,
+      "cf_default_pct": 29.0,
+      "daylight_hours_default": 13.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_2",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_003",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "CA",
+      "ppa_rate_per_kwh": 0.23,
+      "system_kw_dc": 2750.0,
+      "cf_default_pct": 29.0,
+      "daylight_hours_default": 13.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_1",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_004",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "IL",
+      "ppa_rate_per_kwh": 0.0525,
+      "system_kw_dc": 525.0,
+      "cf_default_pct": 25.0,
+      "daylight_hours_default": 13.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_1",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_005",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "CA",
+      "ppa_rate_per_kwh": 0.075,
+      "system_kw_dc": 1900.0,
+      "cf_default_pct": 28.0,
+      "daylight_hours_default": 13.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_2",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_006",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "CA",
+      "ppa_rate_per_kwh": 0.135,
+      "system_kw_dc": 210.0,
+      "cf_default_pct": 28.0,
+      "daylight_hours_default": 13.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_1",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_007",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "CA",
+      "ppa_rate_per_kwh": 0.11,
+      "system_kw_dc": 480.0,
+      "cf_default_pct": 28.0,
+      "daylight_hours_default": 13.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_2",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_008",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "loan",
+      "region": "PR",
+      "ppa_rate_per_kwh": 0.155,
+      "system_kw_dc": 1100.0,
+      "cf_default_pct": null,
+      "daylight_hours_default": 12.0,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_3",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    }
+  ]
+}

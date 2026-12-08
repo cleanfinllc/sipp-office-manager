@@ -1,0 +1,24 @@
+# Copy to Pulumi.<stack>.yaml (or set via `pulumi config set sipp:<key>` for an
+# AWS stack. Anything you would not commit goes through
+# `pulumi config set --secret sipp:dbPassword <password>`.
+config:
+  sipp:tenantId: your-tenant-slug
+  sipp:region: us-east-1
+  sipp:logLevel: "INFO"
+  sipp:jobsPaused: "false"
+  sipp:seedSecretPlaceholders: "true"
+  sipp:dbAdminUser: "sipp_admin"
+  sipp:scheduleUtcOffsetHours: "8"
+  # NAT gateway (default) vs VPC endpoints — cost/complexity trade, owner call.
+  # sipp:networkingMode: "nat"   # or "endpoints"
+  # RDS sizing / protection (owner call):
+  # sipp:rdsInstanceClass: "db.t3.micro"
+  # sipp:rdsEngineVersion: "15.18"   # must be available in the region; >= 15.2 for pgvector
+  # sipp:rdsDeletionProtection: "false"
+  # sipp:rdsBackupRetentionDays: "7"
+  # SNS topic ARN to notify on ERROR/CRITICAL log alarm (empty = no actions).
+  # sipp:alertSnsArn: "arn:aws:sns:..."
+  # Set with: pulumi config set --secret sipp:dbPassword <password> --stack <name>
+  sipp:dbPassword:
+    secure: SET_VIA_PULUMI_CONFIG_SET_SECRET
+encryptionsalt: SET_VIA_PULUMI_UP

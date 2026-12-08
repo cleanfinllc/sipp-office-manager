@@ -1,0 +1,23 @@
+{
+  "_comment": "EXAMPLE — Debt instrument config. Copy to ../debt.json and fill in.",
+  "instruments": [
+    {
+      "id": "term_loan_001",
+      "name": "Senior Secured Term Loan",
+      "lender": "Bank Name",
+      "principal": 5000000.00,
+      "rate_type": "fixed",
+      "rate": 0.055,
+      "tenor_years": 7,
+      "amortization": "monthly",
+      "start_date": "2026-01-15",
+      "maturity_date": "2033-01-15",
+      "payment_day": 15,
+      "covenants": {
+        "min_dscr": 1.20,
+        "max_leverage": 0.60,
+        "min_debt_service_reserve_months": 6
+      }
+    }
+  ]
+}

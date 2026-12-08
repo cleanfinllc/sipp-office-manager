@@ -1,0 +1,20 @@
+{
+  "_note": "TEMPLATE with synthetic example sites. The real file is config/local/modules/om-manager/ae-site-config.json (gitignored), resolved first by core.config_loader.module_config_path. site_ids: bootstrap poll list; site_timezones: every site NOT on America/Los_Angeles; pdf_keywords: lower-case PDF site-name fragment -> siteId. pdf_aliases: misspellings/aliases in PDF site names -> canonical form.",
+  "site_ids": [
+    10001,
+    10002,
+    10003
+  ],
+  "site_timezones": {
+    "10002": "America/Chicago",
+    "10003": "America/Puerto_Rico"
+  },
+  "pdf_keywords": {
+    "example north": 10001,
+    "example central": 10002,
+    "example island": 10003
+  },
+  "pdf_aliases": {
+    "exmaple north": "example north"
+  }
+}

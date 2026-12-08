@@ -1,0 +1,20 @@
+config:
+  gcp:project: your-gcp-project-id
+  sipp:projectId: your-gcp-project-id
+  sipp:region: us-central1
+  sipp:gdriveFolderName: "Your Company"
+  sipp:adminEmail: admin@yourdomain.com
+  sipp:dashboardDomain: dashboard.yourdomain.com
+  sipp:skipCloudRun: "false"
+  sipp:jobsPaused: "false"
+  # Must be INTERNAL_LOAD_BALANCER (the code default) for the IAP HTTPS load
+  # balancer to reach the service. INTERNAL_ONLY blocks the LB the same program
+  # creates — it was the 2026-06-12 dormant-stack value, not a working default.
+  sipp:dashboardIngress: "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
+  # Destroy-proofing: Cloud SQL refuses `pulumi destroy` while true (default).
+  # Set false ONLY for a sanctioned teardown, and re-set true after rebuild.
+  sipp:dbDeletionProtection: "true"
+  # Set with: pulumi config set --secret sipp:dbPassword <password> --stack <name>
+  sipp:dbPassword:
+    secure: SET_VIA_PULUMI_CONFIG_SET_SECRET
+encryptionsalt: SET_VIA_PULUMI_UP

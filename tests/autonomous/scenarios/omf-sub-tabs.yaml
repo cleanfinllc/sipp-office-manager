@@ -1,0 +1,32 @@
+id: omf-sub-tabs
+title: O&M Field — all 7 [data-omf-sub] panels load into
+risk: read_only
+tab: om-field
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the om-field tab
+- 'for each of parts, pm, quality, sla, tariffs, technicians, warranties: open the [data-omf-sub] sub-tab
+  and wait for its content'
+assertions:
+- 'every [data-omf-sub] panel leaves Loading… inside #omf-sub-content'
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/om/
+  expect_status: 200
+  note: 'measured from browser capture 2026-08-19: was /api/omf/ — the OMF panels call /api/om/parts|pm|sla|...'
+cleanup: none
+actions:
+- click: '[data-omf-sub="parts"]'
+- wait_ms: 1200
+- click: '[data-omf-sub="pm"]'
+- wait_ms: 1200
+- click: '[data-omf-sub="quality"]'
+- wait_ms: 1200
+- click: '[data-omf-sub="sla"]'
+- wait_ms: 1200
+- click: '[data-omf-sub="tariffs"]'
+- wait_ms: 1200
+- click: '[data-omf-sub="technicians"]'
+- wait_ms: 1200
+- click: '[data-omf-sub="warranties"]'
+- wait_ms: 1200

@@ -1,0 +1,72 @@
+{
+  "gemini_model": "gemini-3.5-flash-lite",
+  "gemini_api_key": "",
+  "gemini_timeout": 60,
+  "sql_model": "",
+  "summary_model": "",
+  "tasks": {
+    "default": {
+      "thinking_level": "minimal"
+    },
+    "routing": {
+      "thinking_level": "minimal"
+    },
+    "sql": {
+      "thinking_level": "low"
+    },
+    "summary": {
+      "thinking_level": "minimal"
+    },
+    "review": {
+      "thinking_level": "minimal"
+    },
+    "ae_chat": {
+      "thinking_level": "low"
+    },
+    "terms_extract": {
+      "thinking_level": "minimal"
+    },
+    "terms_reconcile": {
+      "thinking_level": "low"
+    },
+    "covenants": {
+      "thinking_level": "minimal"
+    },
+    "om_agent": {
+      "thinking_level": "low"
+    },
+    "orchestrator_plan": {
+      "thinking_level": "low"
+    },
+    "orchestrator_tools": {
+      "thinking_level": "low"
+    }
+  },
+  "cache_site_resolutions": true,
+  "max_tokens_extraction": 1024,
+  "max_tokens_routing": 512,
+  "splash_duration_ms": 5000,
+  "autotest_llm_provider": "gemini",
+  "autotest_llm_model": "gemini-3.5-flash-lite",
+  "llm_provider": "",
+  "llm_model": "",
+  "embed_model": "",
+  "embed_dimensions": 0,
+  "mcp_servers": {
+    "powertrack": {
+      "url": "https://powertrack-mcp.stem.com/",
+      "url_env": "MCP_POWERTRACK_URL",
+      "transport": "streamable_http",
+      "auth_header": "Authorization",
+      "auth_value_env": "PT_TOKEN",
+      "auth_value_prefix": "Bearer "
+    },
+    "sipp_db": {
+      "command": "python",
+      "args": [
+        "mcp_servers/sipp_db_server.py"
+      ],
+      "transport": "stdio"
+    }
+  }
+}

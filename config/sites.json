@@ -1,0 +1,17 @@
+{
+  "_note": "Physical sites per entity - maps monitoring system site names to entities. Latitude/longitude are city-level coordinates for geo clustering.",
+
+  "sites": [
+    {
+      "id": "site_001",
+      "entity_id": "entity_001",
+      "display_name": "CHANGE_ME Site 1",
+      "monitoring_system_name": "CHANGE_ME Site 1",
+      "system_kw_dc": 250.0,
+      "inverter_count": 5,
+      "site_address": "CHANGE_ME",
+      "latitude": 37.5059,
+      "longitude": -120.7684
+    }
+  ]
+}

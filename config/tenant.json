@@ -1,0 +1,19 @@
+{
+  "tenant_id": "CHANGE_ME",
+  "company_name": "CHANGE_ME",
+  "company_short": "CHANGE_ME",
+  "oauth_allowed_domain": "CHANGE_ME.example.com",
+  "admin_email": "CHANGE_ME@example.com",
+  "gcp_project_id": "CHANGE_ME",
+  "gcp_region": "us-central1",
+  "gdrive_base_folder": "CHANGE_ME",
+  "gdrive_base_folder_id": "CHANGE_ME",
+  "gmail_auth": "oauth",
+  "gmail_delegated_user": "",
+  "gmail_delegated_users": {},
+  "mail_provider": "gmail",
+  "mail_mailbox": "",
+  "mail_mailboxes": {},
+  "gcp_deploy_account": "CHANGE_ME@example.com",
+  "tesla_partner_domain": ""
+}

@@ -1,0 +1,19 @@
+id: admin-runs-table
+title: Admin — runs table renders and confirms cloud completion
+risk: read_only
+tab: admin
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the admin tab, then the runs table
+- wait for run rows to render; confirm a recent run's completion via /api/runs
+assertions:
+- the runs table renders run rows with status
+- 'completion is confirmed from /api/runs, never from #run-output (no SSE in cloud)'
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/runs
+  expect_status: 200
+cleanup: none
+actions:
+- click: '[data-admin-sub="runs"]'
+- wait_ms: 2000

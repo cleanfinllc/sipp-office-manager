@@ -1,0 +1,19 @@
+{
+  "_note": "gdrive = Google Drive API (default). auto = GCS on Cloud Run (if GCS_BUCKET) else Google Drive.",
+
+  "backend": "gdrive",
+  "gdrive_base_folder": "CHANGE_ME",
+  "gdrive_base_folder_id": "",
+
+  "_gdrive_base_folder_id_note": "Google Drive folder ID for the base folder. Required for shared drives. Get it from the Drive URL: https://drive.google.com/drive/folders/<THIS_ID>. Leave empty for My Drive (name-based search). Put the real ID in config/local/storage.json — it identifies a specific tenant's Drive and must never be committed.",
+
+  "paths": {
+    "invoices":         "Invoices",
+    "ppa_billing":      "Project Construction and Operations",
+    "statements":       "Financial Statements/Bank Statements",
+    "reports":          "Reports",
+    "pdfs":             "PDFs",
+    "archive":          "Archive",
+    "renamer_staging":  "Staging"
+  }
+}

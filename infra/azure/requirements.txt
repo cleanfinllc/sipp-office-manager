@@ -1,0 +1,3 @@
+pulumi>=3.0.0
+pulumi-azure-native==3.25.0
+sdks/azure-native_app_v20240301
