@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 
 import pulumi
 import pulumi_gcp as gcp
@@ -441,13 +442,66 @@ if not skip_cloud_run:
         iap=gcp.compute.BackendServiceIapArgs(enabled=True),
     )
 
+    # Whoever runs `pulumi up` must be able to read and set the IAP policy:
+    # every WebBackendServiceIamMember below does a read-modify-write of it, and
+    # the Editor role does NOT include iap.webServices.getIamPolicy. sipp-deployer
+    # lacked it, so the first `iapMembers` entry failed the whole update with a
+    # 403 (2026-12-11). The deploying identity already holds
+    # projectIamAdmin (scripts/gcp-setup.py DEPLOYER_ROLES), so it grants itself
+    # the role here and nobody has to remember a manual step. retain_on_delete:
+    # a later run by a DIFFERENT identity must not revoke this one's grant.
+    # Pinned by tests/unit/test_iap_members_config.py.
+    _caller = gcp.organizations.get_client_open_id_user_info().email
+    _caller_member = (
+        f"serviceAccount:{_caller}" if _caller.endswith(".gserviceaccount.com")
+        else f"user:{_caller}"
+    )
+    _iap_admin_grant = gcp.projects.IAMMember(
+        "deployer-iap-admin-" + re.sub(r"[^a-z0-9]+", "-", _caller.lower()).strip("-"),
+        project=project_id,
+        role="roles/iap.admin",
+        member=_caller_member,
+        opts=pulumi.ResourceOptions(retain_on_delete=True),
+    )
+    _iap_opts = pulumi.ResourceOptions(depends_on=[_iap_admin_grant])
+
     # Who may pass IAP. Mirrors the live allow-list.
     gcp.iap.WebBackendServiceIamMember("iap-access-admin",
         project=project_id,
         web_backend_service=dashboard_backend.name,
         role="roles/iap.httpsResourceAccessor",
         member=f"user:{cfg.require('adminEmail')}",
+        opts=_iap_opts,
     )
+
+    # Further people who may pass IAP: stack config `sipp:iapMembers`, a list of
+    # emails ("user:" assumed) or full IAM members ("group:ops@…"). Passing IAP
+    # is not access to the app: a first sign-in lands as an inactive dashboard
+    # user with no roles until an admin approves it (core/auth.py).
+    # The admin keeps its own resource above — renaming it would make Pulumi
+    # delete the old binding, which can revoke the admin's access mid-update.
+    # Each member's resource name is derived from the member, so reordering
+    # the list changes nothing and removing one deletes only that grant.
+    _admin_member = f"user:{cfg.require('adminEmail')}".lower()
+    _seen_iap = {_admin_member}
+    for _raw in cfg.get_object("iapMembers") or []:
+        _m = str(_raw).strip()
+        if not _m:
+            continue
+        if ":" not in _m:
+            _m = f"user:{_m}"
+        _m = _m.lower()
+        if _m in _seen_iap:
+            continue
+        _seen_iap.add(_m)
+        _slug = re.sub(r"[^a-z0-9]+", "-", _m).strip("-")
+        gcp.iap.WebBackendServiceIamMember(f"iap-access-{_slug}",
+            project=project_id,
+            web_backend_service=dashboard_backend.name,
+            role="roles/iap.httpsResourceAccessor",
+            member=_m,
+            opts=_iap_opts,
+        )
 
     # The runner SA also passes IAP so `deploy.py --action verify` can probe
     # /health through the public LB with an impersonated ID token — the only
@@ -457,6 +511,7 @@ if not skip_cloud_run:
         web_backend_service=dashboard_backend.name,
         role="roles/iap.httpsResourceAccessor",
         member=sa.email.apply(lambda e: f"serviceAccount:{e}"),
+        opts=_iap_opts,
     )
 
     # IAP fronts an INTERNAL-ingress Cloud Run service, so after IAP admits a

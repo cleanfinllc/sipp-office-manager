@@ -90,6 +90,9 @@ DEPLOYER_ROLES = [
     "roles/run.admin",                     # deploy Cloud Run
     "roles/cloudsql.admin",                # manage Cloud SQL
     "roles/cloudscheduler.admin",          # manage Cloud Scheduler
+    # Read + set the dashboard's IAP access policy (sipp:iapMembers). Editor
+    # lacks iap.webServices.getIamPolicy; infra/gcp also self-grants this.
+    "roles/iap.admin",
     # Mint IAP-audience ID tokens as sipp-runner: deploy.py --action verify and
     # tests/test_cloud_deploy.py probe /health through the LB by impersonation.
     "roles/iam.serviceAccountTokenCreator",
@@ -133,6 +136,11 @@ def gcloud(*args, project: str, check: bool = True,
            capture: bool = False) -> subprocess.CompletedProcess:
     cmd = ["gcloud"] + list(args) + [f"--project={project}"]
     return run(cmd, check=check, capture=capture)
+
+def _iam_member(email: str) -> str:
+    """IAM member for a gcloud account: a service account is not a user."""
+    kind = "serviceAccount" if email.endswith(".gserviceaccount.com") else "user"
+    return f"{kind}:{email}"
 
 def deployer_email(project: str) -> str:
     r = run(["gcloud", "config", "get-value", "account", f"--project={project}"],
@@ -189,7 +197,7 @@ def step_iam_deployer(project: str, dry_run: bool) -> None:
             continue
         r = gcloud(
             "projects", "add-iam-policy-binding", project,
-            f"--member=user:{email}", f"--role={role}",
+            f"--member={_iam_member(email)}", f"--role={role}",
             "--condition=None",
             project=project, check=False, capture=True,
         )

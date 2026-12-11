@@ -4,6 +4,11 @@ config:
   sipp:region: us-central1
   sipp:gdriveFolderName: "Your Company"
   sipp:adminEmail: admin@yourdomain.com
+  # Others who may pass IAP (adminEmail always does). An email means user:;
+  # give group:/serviceAccount: explicitly. They still need approval in
+  # Admin -> User Management on first sign-in.
+  sipp:iapMembers:
+    - colleague@yourdomain.com
   sipp:dashboardDomain: dashboard.yourdomain.com
   sipp:skipCloudRun: "false"
   sipp:jobsPaused: "false"
