@@ -42,7 +42,7 @@ from core.config_loader import get_config
 __all__ = [
     "ar_labels", "ar_originator_domains", "ap_labels",
     "q_ar_invoices", "q_ar_responses", "nq_ar_responses",
-    "ap_filter_specs", "ar_filter_specs", "sweep_buckets", "audit_queries",
+    "ap_filter_specs", "ar_filter_specs", "ap_relay_senders", "tenant_domain", "sweep_buckets", "audit_queries",
     "filter_matches",
     "quote_label", "criteria_match", "assert_gmail_backend", "chunked",
 ]
@@ -98,9 +98,9 @@ def ar_originator_domains() -> list[str]:
     """
     domains = {d.strip().lower() for d in
                _routing().get("ar", {}).get("originator_domains", []) if d and d.strip()}
-    tenant_domain = (get_config("tenant").get("oauth_allowed_domain") or "").strip().lower()
-    if tenant_domain:
-        domains.add(tenant_domain)
+    own = tenant_domain()
+    if own:
+        domains.add(own)
     return sorted(domains)
 
 
@@ -162,9 +162,58 @@ def nq_ar_responses() -> str:
     return _originator_clause()
 
 
+def tenant_domain() -> str:
+    return (get_config("tenant").get("oauth_allowed_domain") or "").strip().lower()
+
+
+def ap_relay_senders() -> list[str]:
+    """Addresses on OUR domain that carry OUTSIDE mail: Google Groups.
+
+    A vendor billing through a group arrives as
+    `'Acme Pest' via Operations <operations@ourdomain>` — From is rewritten to
+    the group, so "not from our domain" alone would drop real bills. Derived
+    from company-profile `notification_email` (the operations group) plus
+    mail-routing `ap.relay_senders`; only addresses on the tenant domain count,
+    since nothing else needs exempting.
+    """
+    dom = tenant_domain()
+    if not dom:
+        return []
+    cands = [get_config("company-profile").get("notification_email") or ""]
+    cands += list(_routing().get("ap", {}).get("relay_senders", []) or [])
+    out = []
+    for a in cands:
+        a = str(a).strip().lower()
+        if a.endswith("@" + dom) and "change_me" not in a and a not in out:
+            out.append(a)
+    return out
+
+
+def _internal_correspondence_clause() -> str:
+    """Mail a colleague sent us that is NOT a forwarded bill.
+
+    Arm A matched "invoice" anywhere in the body — quoted history included — so
+    every internal thread with a PDF that ever mentioned an invoice was labelled
+    AP and archived out of the inbox. Measured 2026-12-11: 108 of 213 review
+    rows were own-domain mail that was not a forward (construction docs, legal,
+    statements, replies quoting our PPA invoices). A forward stays IN: staff
+    inject a vendor bill by forwarding it from their own address (CLAUDE.md,
+    AP Intake), and a group relay stays in because vendors bill through it.
+    Empty when no tenant domain is configured.
+    """
+    dom = tenant_domain()
+    if not dom:
+        return ""
+    keep = " ".join(f"-from:{a}" for a in ap_relay_senders())
+    return f"(from:{dom} {keep} -subject:fwd -subject:fw)".replace("  ", " ")
+
+
 def _ap_negation() -> str:
-    """What AP must never swallow: our own platform mail, and AR."""
-    return f'{internal_subject_marker()} OR subject:"{ar_subject_phrase()}"'
+    """What AP must never swallow: our own platform mail, AR, and our own
+    correspondence that is not a forwarded bill."""
+    neg = f'{internal_subject_marker()} OR subject:"{ar_subject_phrase()}"'
+    internal = _internal_correspondence_clause()
+    return f"{neg} OR {internal}" if internal else neg
 
 
 def _ap_subject_clause() -> str:

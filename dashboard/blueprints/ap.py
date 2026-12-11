@@ -507,6 +507,10 @@ def api_ap_review_queue():
     "Not my queue" is a reason to sort something to the bottom, never a reason
     to make it unreachable. `classification` is returned so the UI can group and
     de-emphasise AR items while still letting a human promote or dismiss one.
+
+    The cap was 200, and on 2026-12-11 the queue held 213: thirteen rows were
+    in review, on no screen, the same hole by a different route. The cap is
+    now a guard against a runaway intake, not a page size.
     """
     try:
         with get_connection("ap") as conn:
@@ -518,7 +522,7 @@ def api_ap_review_queue():
                 FROM invoices
                 WHERE status = 'review'
                 ORDER BY fetched_at DESC
-                LIMIT 200
+                LIMIT 2000
             """).fetchall()
         result = []
         now = datetime.now()
@@ -538,6 +542,97 @@ def api_ap_review_queue():
         logger.exception("API error at %s", flask_request.path)
         return jsonify({"error": "Internal server error"}), 500
 
+def _reclassify_review_row(conn, invoice_id, action: str, vendor_name: str | None = None):
+    """Promote one review-status row to the AP pipeline, or dismiss it.
+
+    The one implementation behind the per-row buttons and the bulk bar, so the
+    duplicate guard and the PDF move cannot differ between them. Does NOT
+    commit: the caller owns the transaction. Returns (http_status, payload).
+
+    Dismiss KEEPS `error_message`. It used to set it NULL, which erased the
+    classifier's reason the moment a human agreed with it — and that reason is
+    the only record of WHY the intake let the document in, which is what an
+    intake-noise review needs (2026-12-11: 213 rows in review, almost all junk).
+    """
+    row = conn.execute(
+        "SELECT id, status, inbox_path, vendor_name, email_sender, attachment_filename "
+        "FROM invoices WHERE id=? AND status='review'",
+        (invoice_id,),
+    ).fetchone()
+    if not row:
+        return 404, {"ok": False, "error": "Invoice not found or not in review status"}
+
+    if action == "dismiss":
+        conn.execute(
+            "UPDATE invoices SET status='dismissed' WHERE id=? AND status='review'",
+            (invoice_id,),
+        )
+        return 200, {"ok": True, "new_status": "dismissed",
+                     "inbox_path": row["inbox_path"]}
+
+    # Resolve vendor name: caller > DB > email domain guess
+    vendor = (
+        vendor_name
+        or row["vendor_name"]
+        or _derive_vendor_from_sender(row["email_sender"] or "")
+    )
+
+    # Dedup guard (OPEN_WORK.md item 3). Promoting UPDATEs this row to
+    # status='fetched'; a separately-ingested copy of the same invoice
+    # could already exist as another active row (e.g. imported into the
+    # inbox as a 'manual:<hash>' row, or fetched from Gmail as a real
+    # message id). The Gmail-path dedup keys can never see copies
+    # created on the other path, so check here for an existing ACTIVE
+    # row with the same attachment and refuse to create a duplicate.
+    # The row being promoted itself is status='review' and is excluded
+    # in SQL — a post-hoc Python id check would be a race, since
+    # fetchone() without ORDER BY is not deterministic.
+    dup = conn.execute(
+        "SELECT id, status, gmail_message_id FROM invoices "
+        "WHERE attachment_filename = %s "
+        f"  AND status IN {sql_in(ACTIVE_STATUSES)} "
+        "  AND id <> %s",
+        (row["attachment_filename"], invoice_id),
+    ).fetchone()
+    if dup is not None:
+        return 409, {
+            "ok": False,
+            "error": (
+                f"Already active as invoice #{dup['id']} (status "
+                f"{dup['status']}, {dup['gmail_message_id']}) — "
+                f"not promoting a duplicate."
+            ),
+        }
+
+    # Move PDF from _Review/ to Inbox/<vendor>/ via storage provider
+    new_inbox_path = row["inbox_path"]
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), '..', 'modules', 'ap-checker', 'scripts'))
+        from _common import get_or_default_store, safe_filename, relocate_inbox_file
+        store = get_or_default_store()
+        inbox_root = _get_ap_inbox_root()
+        dest_folder = f"{inbox_root}/{safe_filename(vendor)}"
+        store.makedirs(dest_folder)
+        new_inbox_path = relocate_inbox_file(conn, store, row["inbox_path"], dest_folder)
+    except Exception as move_exc:
+        # Non-fatal: log and continue promoting in DB even if move fails
+        logger.warning("review-reclassify: PDF move failed",
+                       invoice_id=invoice_id, error=str(move_exc))
+
+    # A person promoting a row Step 2 flagged `duplicate` has looked at
+    # it and says it is real: 'duplicate_ok' tells the re-parse to skip
+    # the vendor + invoice-number check, otherwise the row would bounce
+    # straight back to review.
+    conn.execute(
+        "UPDATE invoices SET status='fetched', error_message=NULL, "
+        "classification = CASE WHEN classification = 'duplicate' "
+        "                      THEN 'duplicate_ok' ELSE classification END, "
+        "inbox_path=?, vendor_name=COALESCE(vendor_name, ?) WHERE id=?",
+        (new_inbox_path, vendor, invoice_id),
+    )
+    return 200, {"ok": True, "new_status": "fetched", "inbox_path": new_inbox_path}
+
+
 @ap_bp.route("/api/ap/review-reclassify", methods=["POST"])
 @require_role("admin", "finance")
 def api_ap_review_reclassify():
@@ -555,94 +650,113 @@ def api_ap_review_reclassify():
         return jsonify({"error": "invoice_id and action (promote|dismiss) required"}), 400
     try:
         conn = get_connection("ap")
-        row = conn.execute(
-            "SELECT id, status, inbox_path, vendor_name, email_sender, attachment_filename "
-            "FROM invoices WHERE id=? AND status='review'",
-            (invoice_id,),
-        ).fetchone()
-        if not row:
+        try:
+            code, payload = _reclassify_review_row(conn, invoice_id, action,
+                                                   data.get("vendor_name"))
+            if code == 200:
+                conn.commit()
+        finally:
             conn.close()
-            return jsonify({"error": "Invoice not found or not in review status"}), 404
-
-        new_inbox_path = row["inbox_path"]
-
-        if action == "promote":
-            # Resolve vendor name: caller > DB > email domain guess
-            vendor = (
-                data.get("vendor_name")
-                or row["vendor_name"]
-                or _derive_vendor_from_sender(row["email_sender"] or "")
-            )
-
-            # Dedup guard (OPEN_WORK.md item 3). Promoting UPDATEs this row to
-            # status='fetched'; a separately-ingested copy of the same invoice
-            # could already exist as another active row (e.g. imported into the
-            # inbox as a 'manual:<hash>' row, or fetched from Gmail as a real
-            # message id). The Gmail-path dedup keys can never see copies
-            # created on the other path, so check here for an existing ACTIVE
-            # row with the same attachment and refuse to create a duplicate.
-            # The row being promoted itself is status='review' and is excluded
-            # in SQL — a post-hoc Python id check would be a race, since
-            # fetchone() without ORDER BY is not deterministic.
-            dup = conn.execute(
-                "SELECT id, status, gmail_message_id FROM invoices "
-                "WHERE attachment_filename = %s "
-                f"  AND status IN {sql_in(ACTIVE_STATUSES)} "
-                "  AND id <> %s",
-                (row["attachment_filename"], invoice_id),
-            ).fetchone()
-            if dup is not None:
-                conn.close()
-                return jsonify({
-                    "ok": False,
-                    "error": (
-                        f"Already active as invoice #{dup['id']} (status "
-                        f"{dup['status']}, {dup['gmail_message_id']}) — "
-                        f"not promoting a duplicate."
-                    ),
-                }), 409
-
-            # Move PDF from _Review/ to Inbox/<vendor>/ via storage provider
-            try:
-                sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), '..', 'modules', 'ap-checker', 'scripts'))
-                from _common import get_or_default_store, safe_filename, relocate_inbox_file
-                store = get_or_default_store()
-                inbox_root = _get_ap_inbox_root()
-                dest_folder = f"{inbox_root}/{safe_filename(vendor)}"
-                store.makedirs(dest_folder)
-                new_inbox_path = relocate_inbox_file(conn, store, row["inbox_path"], dest_folder)
-            except Exception as move_exc:
-                # Non-fatal: log and continue promoting in DB even if move fails
-                logger.warning("review-reclassify: PDF move failed",
-                               invoice_id=invoice_id, error=str(move_exc))
-
-            # A person promoting a row Step 2 flagged `duplicate` has looked at
-            # it and says it is real: 'duplicate_ok' tells the re-parse to skip
-            # the vendor + invoice-number check, otherwise the row would bounce
-            # straight back to review.
-            conn.execute(
-                "UPDATE invoices SET status='fetched', error_message=NULL, "
-                "classification = CASE WHEN classification = 'duplicate' "
-                "                      THEN 'duplicate_ok' ELSE classification END, "
-                "inbox_path=?, vendor_name=COALESCE(vendor_name, ?) WHERE id=?",
-                (new_inbox_path, vendor, invoice_id),
-            )
-        else:
-            conn.execute(
-                "UPDATE invoices SET status='dismissed', error_message=NULL WHERE id=?",
-                (invoice_id,),
-            )
-        conn.commit()
-        conn.close()
-        _invalidate_triage_cache()
-        return jsonify({
-            "ok": True,
-            "new_status": "fetched" if action == "promote" else "dismissed",
-            "inbox_path": new_inbox_path,
-        })
+        if code == 200:
+            _invalidate_triage_cache()
+            return jsonify(payload)
+        return jsonify(payload), code
     except Exception:
         logger.exception("API error at %s", flask_request.path)
         return jsonify({"error": "Internal server error"}), 500
+
+
+# Promote moves a Drive file per row (~0.65 s measured for the trash batch), so
+# it shares the trash batch's bound and stays well under the load balancer's
+# cut. Dismiss is one UPDATE per row and takes a larger batch. The client
+# chunks to these numbers; the server refuses a larger batch, never truncates.
+_AP_REVIEW_MAX_BATCH = {"promote": 10, "dismiss": 100}
+
+
+def _review_batch_ids(raw) -> list[int] | None:
+    """Positive integer ids, de-duplicated in order; None if any is invalid.
+
+    Same rule as /api/ap/parse: `int()` alone takes JSON `true` as invoice 1
+    and truncates 231.9 to 231.
+    """
+    if not isinstance(raw, list) or not raw:
+        return None
+    out: list[int] = []
+    for v in raw:
+        if isinstance(v, bool):
+            return None
+        if isinstance(v, int):
+            n = v
+        elif isinstance(v, str) and v.strip().isdigit():
+            n = int(v.strip())
+        else:
+            return None
+        if n <= 0:
+            return None
+        if n not in out:
+            out.append(n)
+    return out
+
+
+@ap_bp.route("/api/ap/review-bulk", methods=["POST"])
+@require_role("admin", "finance")
+def api_ap_review_bulk():
+    """Promote or dismiss many review rows at once (the Review Queue's bulk bar).
+
+    Body: {"invoice_ids": [N, ...], "action": "promote"|"dismiss"}
+
+    Each row goes through `_reclassify_review_row` — the same duplicate guard
+    and PDF move as the per-row buttons — and is committed on its own, so one
+    refused or failing row never undoes the rows before it. The response lists
+    every id with its outcome; a row that left `review` in the meantime is
+    reported `not_in_review`, not counted as done.
+    """
+    data = flask_request.get_json(silent=True) or {}
+    action = data.get("action")
+    if action not in _AP_REVIEW_MAX_BATCH:
+        return jsonify({"error": "action must be promote or dismiss"}), 400
+    ids = _review_batch_ids(data.get("invoice_ids"))
+    if ids is None:
+        return jsonify({"error": "invoice_ids must be a non-empty list of positive integers"}), 400
+    limit = _AP_REVIEW_MAX_BATCH[action]
+    if len(ids) > limit:
+        return jsonify({"error": f"at most {limit} ids per {action} request"}), 400
+
+    results = []
+    try:
+        conn = get_connection("ap")
+        try:
+            for invoice_id in ids:
+                try:
+                    code, payload = _reclassify_review_row(conn, invoice_id, action)
+                except Exception as exc:
+                    conn.rollback()
+                    logger.exception("review-bulk: row failed", invoice_id=invoice_id)
+                    results.append({"id": invoice_id, "outcome": "error",
+                                    "error": str(exc)[:200]})
+                    continue
+                if code == 200:
+                    conn.commit()
+                    results.append({"id": invoice_id, "outcome": payload["new_status"]})
+                else:
+                    conn.rollback()
+                    results.append({"id": invoice_id,
+                                    "outcome": "not_in_review" if code == 404 else "refused",
+                                    "error": payload.get("error", "")})
+        finally:
+            conn.close()
+    except Exception:
+        logger.exception("API error at %s", flask_request.path)
+        return jsonify({"error": "Internal server error"}), 500
+
+    done = [r["id"] for r in results if r["outcome"] in ("fetched", "dismissed")]
+    if done:
+        _invalidate_triage_cache()
+    write_audit_event("ap_review_bulk", actor=_iap_actor(),
+                      detail={"action": action, "requested": len(ids), "done": done},
+                      ip_address=flask_request.remote_addr)
+    return jsonify({"ok": True, "action": action, "done": len(done),
+                    "failed": len(results) - len(done), "results": results})
 
 @ap_bp.route("/api/ap/inbox-triage")
 @require_role("admin", "finance")

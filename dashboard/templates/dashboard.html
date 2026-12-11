@@ -871,15 +871,25 @@
           </table>
         </div>
         <div style="margin-top:28px">
-          <h2 style="font-size:0.9rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;border-bottom:1px solid #2d3748;padding-bottom:8px">
-            📋 Review Queue
-            <span id="ap-review-count" style="font-size:0.72rem;color:#64748b;margin-left:8px"></span>
-            <button class="ap-filter-btn" style="margin-left:12px;font-size:0.72rem;padding:3px 10px" onclick="loadApReviewQueue()">↻ Refresh</button>
+          <h2 style="font-size:0.9rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;border-bottom:1px solid #2d3748;padding-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>📋 Review Queue</span>
+            <span id="ap-review-count" style="font-size:0.72rem;color:#64748b"></span>
+            <button class="ap-filter-btn" style="font-size:0.72rem;padding:3px 10px" onclick="loadApReviewQueue()">↻ Refresh</button>
+            <span style="margin-left:auto;display:flex;gap:6px;text-transform:none;letter-spacing:0">
+              <button id="ap-review-bulk-promote" class="ap-action-btn approve-btn" style="font-size:0.74rem;padding:4px 12px" onclick="reviewBulk('promote')" disabled title="Move every row shown (or every ticked row) into the AP pipeline">✓ Promote all</button>
+              <button id="ap-review-bulk-dismiss" class="ap-action-btn dismiss-btn" style="font-size:0.74rem;padding:4px 12px;border:1px solid #475569" onclick="reviewBulk('dismiss')" disabled title="Dismiss every row shown (or every ticked row)">✕ Dismiss all</button>
+            </span>
           </h2>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <span id="ap-review-kinds" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+            <input id="ap-review-search" type="search" placeholder="Filter sender, subject, file, reason…" oninput="renderApReviewQueue()"
+                   style="margin-left:auto;min-width:260px;background:#0f1729;border:1px solid #2d3748;border-radius:5px;color:#e2e8f0;font-size:0.76rem;padding:4px 8px">
+          </div>
           <div class="overflow-x-auto rounded-lg border border-[#1e294b]">
             <table>
               <thead>
                 <tr>
+                  <th style="width:26px"><input type="checkbox" id="ap-review-check-all" onclick="reviewToggleAll(this.checked)" title="Tick every row shown"></th>
                   <th>Filename</th>
                   <th>Sender</th>
                   <th>Subject</th>
@@ -889,7 +899,7 @@
                 </tr>
               </thead>
               <tbody id="ap-review-table">
-                <tr><td colspan="6" style="color:#64748b;padding:16px">
+                <tr><td colspan="7" style="color:#64748b;padding:16px">
                   Loading review queue…
                 </td></tr>
               </tbody>
@@ -4844,38 +4854,101 @@ async function apParseQueued(btn) {
 
 // ── AP Review Queue ───────────────────────────────────────────────────────────
 
+// The queue is mostly intake noise (2026-12-11: 213 rows, nearly all our own
+// threads, AR invoices we issued, remittance advices and report attachments),
+// so it is filtered by kind and text and acted on in bulk. The bulk bar acts on
+// the TICKED rows when any are ticked, otherwise on every row the filters show
+// — never on rows a filter hides.
+// ar_invoice / ar_remittance reach this queue only on a tenant with no AR
+// label tree; with one, step 1 routes them to the AR labels instead.
+const AP_REVIEW_KINDS = {
+  ar_invoice: 'AR — our invoice', ar_remittance: 'AR — payment to us',
+  payment_notice: 'Payment notice', credit_memo: 'Credit memo',
+  report: 'Report', duplicate: 'Duplicate', other: 'Other',
+};
+const AP_REVIEW_AR = new Set(['ar_invoice', 'ar_remittance', 'payment_notice', 'credit_memo']);
+let _apReviewItems = [];
+let _apReviewKind = '';
+const _apReviewChecked = new Set();
+let _apReviewBusy = false;
+
 async function loadApReviewQueue() {
   const tbody = document.getElementById('ap-review-table');
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;padding:16px">Loading…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" style="color:#64748b;padding:16px">Loading…</td></tr>';
   try {
     const r = await fetch('/api/ap/review-queue');
     if (!r.ok) {
-      const d = await r.json();
-      tbody.innerHTML = `<tr><td colspan="6" style="color:#f87171;padding:16px">Error: ${d.error || r.statusText}</td></tr>`;
+      const d = await r.json().catch(() => ({}));
+      tbody.innerHTML = `<tr><td colspan="7" style="color:#f87171;padding:16px">Error: ${escHtml(d.error || r.statusText)}</td></tr>`;
+      _apReviewItems = [];
+      _apReviewUpdateBulk([]);
       return;
     }
-    let items = await r.json();
     // AR documents (our own outbound PPA invoices, payment notices, credit
     // memos) used to be filtered out of this queue entirely. The Open list
     // excludes status='review', so that made them reachable from nowhere at
     // all. They are AP's problem to route, not AP's problem to pay: sort them
     // to the bottom and mark them, but never hide them.
-    const AR_KINDS = new Set(['payment_notice', 'credit_memo']);
-    const isAr = it => AR_KINDS.has(it.classification);
-    const arCount = items.filter(isAr).length;
-    items = items.slice().sort((a, b) => (isAr(a) ? 1 : 0) - (isAr(b) ? 1 : 0));
-    const countEl = document.getElementById('ap-review-count');
-    if (countEl) {
-      countEl.textContent = `${items.length} item${items.length !== 1 ? 's' : ''}`
-        + (arCount ? ` · ${arCount} AR / notice` : '');
-    }
-    if (!items.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;padding:16px">Review queue is empty.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = items.map(item => {
-      const ar = isAr(item);
+    const isAr = it => AP_REVIEW_AR.has(it.classification);
+    _apReviewItems = (await r.json()).slice()
+      .sort((a, b) => (isAr(a) ? 1 : 0) - (isAr(b) ? 1 : 0));
+    const live = new Set(_apReviewItems.map(i => i.id));
+    for (const id of [..._apReviewChecked]) if (!live.has(id)) _apReviewChecked.delete(id);
+    if (_apReviewKind && !_apReviewItems.some(i => i.classification === _apReviewKind)) _apReviewKind = '';
+    renderApReviewQueue();
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:#f87171;padding:16px">Error: ${escHtml(e.message)}</td></tr>`;
+  }
+}
+
+function _apReviewVisible() {
+  const q = (document.getElementById('ap-review-search')?.value || '').trim().toLowerCase();
+  return _apReviewItems.filter(it => {
+    if (_apReviewKind && it.classification !== _apReviewKind) return false;
+    if (!q) return true;
+    return [it.attachment_filename, it.email_sender, it.email_subject, it.error_message]
+      .some(v => String(v || '').toLowerCase().includes(q));
+  });
+}
+
+function setApReviewKind(kind) {
+  _apReviewKind = kind;
+  renderApReviewQueue();
+}
+
+function renderApReviewQueue() {
+  const tbody = document.getElementById('ap-review-table');
+  if (!tbody) return;
+  const items = _apReviewItems;
+  const arCount = items.filter(it => AP_REVIEW_AR.has(it.classification)).length;
+  const countEl = document.getElementById('ap-review-count');
+  if (countEl) {
+    countEl.textContent = `${items.length} item${items.length !== 1 ? 's' : ''}`
+      + (arCount ? ` · ${arCount} AR / notice` : '');
+  }
+
+  // Kind chips, counted from the whole queue.
+  const counts = {};
+  for (const it of items) counts[it.classification] = (counts[it.classification] || 0) + 1;
+  const kindsEl = document.getElementById('ap-review-kinds');
+  if (kindsEl) {
+    const chip = (k, label, n) => `<button class="ap-filter-btn${_apReviewKind === k ? ' active' : ''}"
+        style="font-size:0.72rem;padding:3px 10px" data-kind="${escHtml(k)}" onclick="setApReviewKind(this.dataset.kind)">${escHtml(label)} (${n})</button>`;
+    kindsEl.innerHTML = items.length
+      ? chip('', 'All', items.length) + Object.keys(counts).sort((a, b) => counts[b] - counts[a])
+          .map(k => chip(k, AP_REVIEW_KINDS[k] || k, counts[k])).join('')
+      : '';
+  }
+
+  const shown = _apReviewVisible();
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:#64748b;padding:16px">Review queue is empty.</td></tr>';
+  } else if (!shown.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:#64748b;padding:16px">No rows match the filter.</td></tr>';
+  } else {
+    tbody.innerHTML = shown.map(item => {
+      const ar = AP_REVIEW_AR.has(item.classification);
       const badge = ar
         ? `<span style="background:#3f2d10;color:#fbbf24;border-radius:4px;padding:1px 5px;font-size:0.64rem;margin-right:5px">AR</span>`
         : '';
@@ -4884,11 +4957,13 @@ async function loadApReviewQueue() {
       const subj = (item.email_subject || '—').slice(0, 40);
       const reason = (item.error_message || '—').slice(0, 50);
       const days = item.days_in_review != null ? item.days_in_review : '—';
+      const checked = _apReviewChecked.has(item.id) ? ' checked' : '';
       return `<tr${ar ? ' style="opacity:.72"' : ''}>
-        <td style="font-size:0.78rem" title="${item.attachment_filename||''}">${badge}${fname}</td>
-        <td style="font-size:0.78rem;color:#94a3b8" title="${item.email_sender||''}">${sender}</td>
-        <td style="font-size:0.78rem;color:#94a3b8" title="${item.email_subject||''}">${subj}</td>
-        <td style="font-size:0.72rem;color:#fb923c" title="${item.error_message||''}">${reason}</td>
+        <td><input type="checkbox" class="ap-review-check" data-id="${item.id}"${checked} onclick="reviewToggleOne(${item.id}, this.checked)"></td>
+        <td style="font-size:0.78rem" title="${escHtml(item.attachment_filename)}">${badge}${escHtml(fname)}</td>
+        <td style="font-size:0.78rem;color:#94a3b8" title="${escHtml(item.email_sender)}">${escHtml(sender)}</td>
+        <td style="font-size:0.78rem;color:#94a3b8" title="${escHtml(item.email_subject)}">${escHtml(subj)}</td>
+        <td style="font-size:0.72rem;color:#fb923c" title="${escHtml(item.error_message)}">${escHtml(reason)}</td>
         <td style="color:#94a3b8">${days}</td>
         <td style="white-space:nowrap">
           <button class="ap-action-btn approve-btn" onclick="reviewReclassify(${item.id},'promote',this)" title="Move into AP pipeline">✓ Promote</button>
@@ -4896,9 +4971,105 @@ async function loadApReviewQueue() {
         </td>
       </tr>`;
     }).join('');
-  } catch(e) {
-    tbody.innerHTML = `<tr><td colspan="6" style="color:#f87171;padding:16px">Error: ${e.message}</td></tr>`;
   }
+  _apReviewUpdateBulk(shown);
+}
+
+// The rows the bulk bar acts on: ticked rows that are still shown, else every shown row.
+function _apReviewTargets(shown) {
+  const ticked = shown.filter(it => _apReviewChecked.has(it.id));
+  return {rows: ticked.length ? ticked : shown, selected: ticked.length > 0};
+}
+
+function _apReviewUpdateBulk(shown) {
+  const {rows, selected} = _apReviewTargets(shown);
+  const scope = selected ? 'selected' : 'all';
+  const pBtn = document.getElementById('ap-review-bulk-promote');
+  const dBtn = document.getElementById('ap-review-bulk-dismiss');
+  if (!_apReviewBusy) {
+    if (pBtn) { pBtn.textContent = `✓ Promote ${scope} (${rows.length})`; pBtn.disabled = !rows.length; }
+    if (dBtn) { dBtn.textContent = `✕ Dismiss ${scope} (${rows.length})`; dBtn.disabled = !rows.length; }
+  }
+  const all = document.getElementById('ap-review-check-all');
+  if (all) {
+    const n = shown.filter(it => _apReviewChecked.has(it.id)).length;
+    all.checked = shown.length > 0 && n === shown.length;
+    all.indeterminate = n > 0 && n < shown.length;
+  }
+}
+
+function reviewToggleOne(id, on) {
+  if (on) _apReviewChecked.add(id); else _apReviewChecked.delete(id);
+  _apReviewUpdateBulk(_apReviewVisible());
+}
+
+function reviewToggleAll(on) {
+  for (const it of _apReviewVisible()) {
+    if (on) _apReviewChecked.add(it.id); else _apReviewChecked.delete(it.id);
+  }
+  renderApReviewQueue();
+}
+
+// Must match _AP_REVIEW_MAX_BATCH in dashboard/blueprints/ap.py.
+const AP_REVIEW_BATCH = {promote: 10, dismiss: 100};
+
+async function reviewBulk(action) {
+  if (_apReviewBusy) return;
+  const {rows} = _apReviewTargets(_apReviewVisible());
+  if (!rows.length) return;
+  const n = rows.length;
+  const msg = action === 'promote'
+    ? `Promote ${n} document${n !== 1 ? 's' : ''} into the AP pipeline?\n\n`
+      + `Each one is moved to a vendor folder and parsed as a bill. Only do this for real invoices.`
+    : `Dismiss ${n} document${n !== 1 ? 's' : ''}?\n\n`
+      + `They leave the review queue. There is no Undismiss button; the classifier's reason is kept on each row.`;
+  if (!confirm(msg)) return;
+
+  _apReviewBusy = true;
+  const pBtn = document.getElementById('ap-review-bulk-promote');
+  const dBtn = document.getElementById('ap-review-bulk-dismiss');
+  const btn = action === 'promote' ? pBtn : dBtn;
+  if (pBtn) pBtn.disabled = true;
+  if (dBtn) dBtn.disabled = true;
+  const verb = action === 'promote' ? 'Promoting' : 'Dismissing';
+  const ids = rows.map(r => r.id);
+  const size = AP_REVIEW_BATCH[action];
+  let done = 0, failed = 0;
+  const errors = [];
+  try {
+    for (let i = 0; i < ids.length; i += size) {
+      if (btn) btn.textContent = `${verb} ${Math.min(i, ids.length)}/${ids.length}…`;
+      const chunk = ids.slice(i, i + size);
+      const r = await fetch('/api/ap/review-bulk', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({invoice_ids: chunk, action}),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        failed += chunk.length;
+        errors.push(data.error || r.statusText);
+        break;
+      }
+      done += data.done || 0;
+      failed += data.failed || 0;
+      for (const res of data.results || []) {
+        if (res.outcome === 'fetched' || res.outcome === 'dismissed') _apReviewChecked.delete(res.id);
+        else if (res.error) errors.push(`#${res.id}: ${res.error}`);
+      }
+    }
+  } catch(e) {
+    errors.push(e.message);
+  } finally {
+    _apReviewBusy = false;
+  }
+  const past = action === 'promote' ? 'Promoted' : 'Dismissed';
+  const notDone = ids.length - done;
+  showToast(`${past} ${done} of ${ids.length}` + (notDone ? ` — ${notDone} not done` : '')
+    + (errors.length ? `: ${errors.slice(0, 3).join('; ')}` : ''),
+    notDone ? 'error' : 'success');
+  loadApReviewQueue();
+  loadApConsole();
 }
 
 async function reviewReclassify(invoiceId, action, btn) {
@@ -4915,6 +5086,7 @@ async function reviewReclassify(invoiceId, action, btn) {
     if (data.ok) {
       btn.textContent = action === 'promote' ? '✓ Promoted' : '✕ Dismissed';
       btn.style.color = '#4ade80';
+      _apReviewChecked.delete(invoiceId);
       setTimeout(() => { loadApReviewQueue(); loadApConsole(); }, 1000);
     } else {
       showToast(data.error || 'Action failed');

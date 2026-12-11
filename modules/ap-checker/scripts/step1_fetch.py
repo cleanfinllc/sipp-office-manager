@@ -366,6 +366,11 @@ _PAYMENT_NOTICE_SIGNALS = [
     r"we\s+have\s+(?:sent|made|processed)\s+(?:a\s+)?payment",
 ]
 
+#: Classifications that are AR, not AP: an invoice WE issued (the biller is our
+#: parent or a portfolio LLC) and a customer's payment TO us. Step 1 routes them
+#: to the AR Gmail labels instead of the AP review queue (see _ar_route).
+AR_CLASSES = ("ar_invoice", "ar_remittance")
+
 # ── LLM classification prompt ────────────────────────────────────────────────
 #
 # The text is tracked config (config/prompts/ap_classify_system.md and
@@ -499,7 +504,9 @@ def llm_classify_with_rag(
     model can recognise known senders and apply tighter rules for borderline docs.
 
     Returns (status, raw_classification, reason) where status is "invoice" or "review"
-    and raw_classification preserves the Gemini label (invoice, payment_notice, etc.).
+    and raw_classification preserves the Gemini label (invoice, ar_invoice,
+    ar_remittance, payment_notice, ...), or None when the model did not answer —
+    each caller decides what an unavailable model means for its stage.
     """
     known_vendors = vendor_context.get("known_vendors", [])
     known_domains = vendor_context.get("known_domains", [])
@@ -514,7 +521,7 @@ def llm_classify_with_rag(
     result = call_gemini_json(_classify_system_prompt(), user, retries=2)
 
     if result is None:
-        return "invoice", "invoice", "LLM unavailable — keeping regex classification"
+        return None
 
     cls    = result.get("classification", "other")
     reason = result.get("reason", "no reason provided")
@@ -544,7 +551,8 @@ def classify_pdf(
     Returns (status, raw_classification, reason_string).
 
     status:             'invoice' or 'review'
-    raw_classification: 'invoice', 'payment_notice', 'credit_memo', 'report', or 'other'
+    raw_classification: 'invoice', 'ar_invoice', 'ar_remittance', 'payment_notice',
+                        'credit_memo', 'report', or 'other'
     """
     raw_text   = _extract_pdf_text(pdf_bytes)
     text_lower = raw_text.lower()
@@ -555,15 +563,27 @@ def classify_pdf(
     # ── Stage 1: Regex pre-filter ────────────────────────────────────────────
     regex_status, regex_cls, regex_reason = _regex_classify(text_lower, raw_text)
 
+    if regex_status == "review" and regex_cls == "payment_notice":
+        # A payment-notice phrase says money moved, not WHICH WAY. A customer's
+        # remittance to one of our LLCs is AR and belongs under the AR labels;
+        # a vendor's "payment received" receipt is not. Only the model can tell
+        # payer from payee, so ask it; an unavailable or unsure answer keeps the
+        # old verdict (review as payment_notice).
+        llm = llm_classify_with_rag(raw_text, sender, subject, vendor_context or {})
+        if llm is not None and llm[1] in AR_CLASSES:
+            return "review", llm[1], f"{regex_reason}; {llm[2]}"
+        return "review", regex_cls, regex_reason
+
     if regex_status == "review":
         return "review", regex_cls, regex_reason
 
     # ── Stage 2: Gemini 2.5 Flash RAG verification ───────────────────────────
     # Regex said "invoice" — verify with the RAG-enhanced LLM to catch
     # payment notices, work-order confirmations, and other borderline docs.
-    llm_status, llm_cls, llm_reason = llm_classify_with_rag(
-        raw_text, sender, subject, vendor_context or {}
-    )
+    llm = llm_classify_with_rag(raw_text, sender, subject, vendor_context or {})
+    if llm is None:
+        return "invoice", "invoice", "LLM unavailable — keeping regex classification"
+    llm_status, llm_cls, llm_reason = llm
 
     if llm_status == "review":
         logger.info("[LLM override] Regex said invoice → LLM says review: %s", llm_reason)
@@ -576,6 +596,13 @@ def classify_pdf(
 #: Scan-log verdicts that mean "process this message again": a failed fetch
 #: (error), and a message whose saved row has since been deleted (requeued).
 RETRY_RESULTS = ("error", "requeued")
+
+#: Latest verdicts that legitimately leave a Completed message with NO invoices
+#: row: no PDF (skipped), already handed back (requeued), a human's delete, and a
+#: message whose documents were all AR and went to the AR labels (ar_routed).
+#: The mailbox-wide requeue sweep must leave these alone, or it re-queues the
+#: same AR mail on every run.
+NO_ROW_RESULTS = ("skipped", "requeued", "deleted", "ar_routed")
 
 
 def lost_messages(conn) -> list[tuple[str, str]]:
@@ -666,7 +693,7 @@ def completed_without_rows(conn, provider, completed_label: str,
         if mid not in rowless:
             continue
         v = verdicts.get(mid)
-        if v in ("skipped", "requeued", "deleted"):
+        if v in NO_ROW_RESULTS:
             continue
         out.append((mid, f"Completed, no row, last verdict {v or 'none'}"))
     return out
@@ -767,10 +794,42 @@ def _scan_log(conn, message_id: str, result: str, notes: str) -> None:
     )
 
 
+def _ar_route() -> dict[str, list[str]]:
+    """AR classification -> the Gmail labels it gets, or {} when AR routing is off.
+
+    An invoice we issued goes under the AR parent + Invoices labels; a customer's
+    payment to us under parent + Paid. The names come from mail-routing.json —
+    the same tree `scripts/gmail_intake.py` maintains. A tenant without that tree
+    (missing or CHANGE_ME names) gets {} and keeps the old behaviour: the
+    document becomes a review row, because a document with no row AND no label
+    would be reachable from nowhere.
+    """
+    try:
+        from core.gmail_intake import ar_labels
+        lab = ar_labels()
+    except Exception as exc:
+        logger.warning("AR labels unavailable (%s); AR documents stay in review", exc)
+        return {}
+    need = ("parent", "invoices", "paid")
+    if not all(lab.get(k) and "CHANGE_ME" not in lab[k] for k in need):
+        return {}
+    return {"ar_invoice": [lab["parent"], lab["invoices"]],
+            "ar_remittance": [lab["parent"], lab["paid"]]}
+
+
+def _is_supporting(raw_cls: str, reason: str) -> bool:
+    """A non-invoice PDF that rides along with a bill: a site survey, a service
+    report, a W-9. Only `report` / `other` with readable text qualify — a
+    scanned image (no text) may be a second bill, and a payment notice or a
+    credit memo is a document in its own right."""
+    return raw_cls in ("report", "other") and not reason.startswith("no text extracted")
+
+
 def _ingest_message(conn, provider, store, message_id: str, *, vendor_context: dict,
                     vendor_map: dict, inbox_folders: list, inbox_root: str,
                     review_folder: str, unmatched_folder: str, dry_run: bool,
-                    historical_days: int | None) -> int:
+                    historical_days: int | None, ack_labels: set | None = None,
+                    ar_route: dict | None = None) -> int:
     """Everything step 1 does for ONE message EXCEPT the Gmail label.
 
     Writes the message's invoice rows and its scan-log row and returns the
@@ -783,7 +842,21 @@ def _ingest_message(conn, provider, store, message_id: str, *, vendor_context: d
     A provider error while reading the attachments propagates (the caller
     records ``error`` and the message is retried). It used to be swallowed into
     "no attachments", which labelled the message and lost it for good.
+
+    Every PDF is classified BEFORE any is acted on, because two routes depend on
+    the whole message (2026-12-11, 213 review rows that were nearly all noise):
+
+    * an AR document (``AR_CLASSES``) gets no row and no Drive copy; its AR
+      label names are added to ``ack_labels`` for the caller to apply with the
+      Completed label, after the commit — AR mail belongs under the AR labels,
+      not in the AP review queue (~90 rows were our own PPA invoices and
+      customer remittances);
+    * when the message carries a bill, its readable report/other PDFs are
+      SUPPORTING documents (site surveys beside a vendor's invoice — 47 rows)
+      and are noted in the scan log instead of becoming review rows. They stay
+      in the email, which the invoice row names by ``gmail_message_id``.
     """
+    ar_route = _ar_route() if ar_route is None else ar_route
     saved = 0
     meta = get_email_metadata(provider, message_id)
     pdfs, others = collect_attachments_detailed(provider, message_id)
@@ -829,8 +902,11 @@ def _ingest_message(conn, provider, store, message_id: str, *, vendor_context: d
     invoice_count = 0
     review_count = 0
     dup_count = 0
+    ar_docs: list[tuple[str, str]] = []
+    supporting: list[tuple[str, str]] = []
     vendor_name = guess_vendor_from_email(meta["sender"], meta["subject"])
 
+    classified = []
     for filename, pdf_bytes in pdfs:
         status, raw_cls, reason = classify_pdf(
             pdf_bytes, filename,
@@ -841,7 +917,23 @@ def _ingest_message(conn, provider, store, message_id: str, *, vendor_context: d
         logger.info(
             "[classify] %s → %s [%s] (%s)", filename, status.upper(), raw_cls, reason
         )
+        classified.append((filename, pdf_bytes, status, raw_cls, reason))
+    has_invoice = any(c[2] == "invoice" for c in classified)
+
+    for filename, pdf_bytes, status, raw_cls, reason in classified:
         sha = content_sha256(pdf_bytes)
+
+        if status != "invoice" and raw_cls in ar_route:
+            logger.info("[AR] %s — %s; routed to %s", filename, reason, ar_route[raw_cls])
+            ar_docs.append((filename, raw_cls))
+            if ack_labels is not None:
+                ack_labels.update(ar_route[raw_cls])
+            continue
+
+        if status != "invoice" and has_invoice and _is_supporting(raw_cls, reason):
+            logger.info("[supporting] %s [%s] rides with the bill in this email", filename, raw_cls)
+            supporting.append((filename, raw_cls))
+            continue
 
         if status == "invoice":
             # Use AI vendor identifier with PDF text for better matching
@@ -985,7 +1077,16 @@ def _ingest_message(conn, provider, store, message_id: str, *, vendor_context: d
             notes += f"; {review_count} PDF(s) routed to {review_folder}"
         if dup_count:
             notes += f"; {dup_count} duplicate(s) skipped"
-        _scan_log(conn, message_id, "ok", notes)
+        if ar_docs:
+            notes += ("; AR, routed to the AR labels: "
+                      + ", ".join(f"{f} [{c}]" for f, c in ar_docs))
+        if supporting:
+            notes += ("; supporting attachment(s) left in the email: "
+                      + ", ".join(f"{f} [{c}]" for f, c in supporting))
+        # A message that was ONLY AR leaves no row by design; say so, so the
+        # mailbox-wide requeue sweep (NO_ROW_RESULTS) does not hand it back.
+        result = "ar_routed" if ar_docs and not saved and not review_count and not dup_count else "ok"
+        _scan_log(conn, message_id, result, notes)
     return saved
 
 
@@ -1035,6 +1136,27 @@ def fetch_invoices(config: dict, dry_run: bool = False, max_emails: int = None, 
     completed_label_id = None
     if not dry_run:
         completed_label_id = get_or_create_label(provider, completed_label)
+
+    # AR routing is decided once per run. AR keeps its inbox placement
+    # (mail-routing ar.keep_in_inbox) but the AP filter archived the message, so
+    # on Gmail an AR-routed message also gets INBOX back. INBOX is a Gmail
+    # system label; Graph has no such category.
+    ar_route = _ar_route()
+    _restore_inbox = False
+    if ar_route:
+        try:
+            from core.gmail_intake import ar_keeps_inbox
+            from core.config_loader import get_config as _gc
+            _restore_inbox = (ar_keeps_inbox() and
+                              (_gc("tenant").get("mail_provider") or "gmail").lower() == "gmail")
+        except Exception:
+            _restore_inbox = False
+    _label_ids: dict[str, str] = {}
+
+    def _label_id(name: str) -> str:
+        if name not in _label_ids:
+            _label_ids[name] = get_or_create_label(provider, name)
+        return _label_ids[name]
 
     # The work queue, expressed structurally rather than as a Gmail query
     # string. "tagged <src>, not yet tagged <src>/Completed" is the same
@@ -1119,6 +1241,7 @@ def fetch_invoices(config: dict, dry_run: bool = False, max_emails: int = None, 
         # leave 150 messages labelled Completed with PDFs in Drive and no rows.
         # A crash between the commit and the label leaves a scan-log 'ok' row
         # and no label, which the self-heal branch above repairs next run.
+        ack: set[str] = set()
         with per_item(conn, "ap_msg") as item:
             saved_now = _ingest_message(
                 conn, provider, store, message_id,
@@ -1126,6 +1249,7 @@ def fetch_invoices(config: dict, dry_run: bool = False, max_emails: int = None, 
                 inbox_folders=_inbox_folders, inbox_root=inbox_root,
                 review_folder=review_folder, unmatched_folder=unmatched_folder,
                 dry_run=dry_run, historical_days=historical_days,
+                ack_labels=ack, ar_route=ar_route,
             )
         if item.error is not None:
             logger.error("Error processing message %s: %s", message_id, item.error,
@@ -1141,9 +1265,16 @@ def fetch_invoices(config: dict, dry_run: bool = False, max_emails: int = None, 
 
         if completed_label_id:
             try:
-                provider.modify_message_labels(
-                    message_id, add_label_ids=[completed_label_id])
-                logger.info("Labelled message %s as %s", message_id, completed_label)
+                add_ids = [completed_label_id]
+                if ack:
+                    # AR documents: the AR labels arrive with the Completed
+                    # label, after the commit, in ONE call — never before.
+                    add_ids += [_label_id(n) for n in sorted(ack)]
+                    if _restore_inbox:
+                        add_ids.append("INBOX")
+                provider.modify_message_labels(message_id, add_label_ids=add_ids)
+                logger.info("Labelled message %s as %s%s", message_id, completed_label,
+                            f" + AR {sorted(ack)}" if ack else "")
             except Exception as exc:
                 # The rows are committed; the next run's self-heal re-applies it.
                 logger.warning("Could not label %s Completed (will self-heal): %s",

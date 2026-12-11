@@ -203,8 +203,58 @@ def test_regex_classifier_on_fixture(pdf_filename: str, expected_cls: str):
         f"Fixture '{pdf_filename}': expected '{expected_cls}' but got '{cls}'. "
         f"Classifier reason: {reason}"
     )
-    # For review-expected fixtures the LLM should never be invoked (regex catches them)
+    # For review-expected fixtures the LLM is never asked whether it is a bill.
+    # A payment-notice phrase is the one exception: the model is asked once
+    # which way the money moved (a customer paying us is AR, a vendor receipt
+    # is not) — and a non-AR answer keeps the regex verdict, as asserted above.
     if expected_cls == "review":
-        mock_llm.assert_not_called(), (
-            f"Fixture '{pdf_filename}' should be caught by regex pre-filter without LLM call"
-        )
+        if "payment notice signal" in reason:
+            assert mock_llm.call_count == 1, reason
+        else:
+            mock_llm.assert_not_called()
+
+
+# ── Payment direction (2026-12-11) ────────────────────────────────────────────
+
+class TestPaymentDirection:
+    """A payment-notice phrase says money moved, not which way. Only a payment
+    TO one of our entities is AR (`ar_remittance`)."""
+
+    TEXT = "Remittance Advice\nPayment of $4,210.00 to Fairhaven Solar LLC"
+
+    @patch("step1_fetch.llm_classify_with_rag")
+    @patch("step1_fetch._extract_pdf_text")
+    def test_customer_paying_us_is_ar_remittance(self, mock_extract, mock_llm):
+        mock_extract.return_value = self.TEXT
+        mock_llm.return_value = ("review", "ar_remittance", "payee is our LLC")
+        status, cls, reason = classify_pdf(b"x", "ra.pdf")
+        assert (status, cls) == ("review", "ar_remittance")
+        assert "remittance" in reason and "payee is our LLC" in reason
+
+    @patch("step1_fetch.llm_classify_with_rag")
+    @patch("step1_fetch._extract_pdf_text")
+    def test_vendor_receipt_stays_a_payment_notice(self, mock_extract, mock_llm):
+        mock_extract.return_value = self.TEXT
+        mock_llm.return_value = ("review", "payment_notice", "we paid a vendor")
+        assert classify_pdf(b"x", "ra.pdf")[:2] == ("review", "payment_notice")
+
+    @patch("step1_fetch.llm_classify_with_rag")
+    @patch("step1_fetch._extract_pdf_text")
+    def test_unavailable_model_keeps_the_regex_verdict(self, mock_extract, mock_llm):
+        mock_extract.return_value = self.TEXT
+        mock_llm.return_value = None
+        assert classify_pdf(b"x", "ra.pdf")[:2] == ("review", "payment_notice")
+
+    @patch("step1_fetch.llm_classify_with_rag")
+    @patch("step1_fetch._extract_pdf_text")
+    def test_unavailable_model_on_a_bill_keeps_it_a_bill(self, mock_extract, mock_llm):
+        mock_extract.return_value = "Invoice #9\nAmount Due: $10.00"
+        mock_llm.return_value = None
+        assert classify_pdf(b"x", "inv.pdf")[0] == "invoice"
+
+    @patch("step1_fetch.llm_classify_with_rag")
+    @patch("step1_fetch._extract_pdf_text")
+    def test_our_own_invoice_is_ar_invoice(self, mock_extract, mock_llm):
+        mock_extract.return_value = "PPA Invoice #77\nAmount Due: $9,000.00"
+        mock_llm.return_value = ("review", "ar_invoice", "biller is our LLC")
+        assert classify_pdf(b"x", "ppa.pdf")[:2] == ("review", "ar_invoice")

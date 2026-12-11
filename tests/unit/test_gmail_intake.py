@@ -186,6 +186,56 @@ def test_ap_excludes_both_ar_and_our_own_platform_mail():
         assert marker in neg, "the platform's own reports would be filed as bills"
 
 
+class TestInternalCorrespondence:
+    """Arm A matched "invoice" anywhere in the body, quoted history included, so
+    our own threads with a PDF were labelled AP and archived (2026-12-11: 108 of
+    213 review rows). Both arms now negate own-domain mail that is not a
+    forward — and keep the group relay vendors bill through."""
+
+    CFG = {
+        "tenant": {"oauth_allowed_domain": "fairhaven.example"},
+        "company-profile": {"notification_email": "operations@fairhaven.example",
+                            "internal_subject_prefix": "SIPP - "},
+        "mail-routing": {"ar": {"subject_phrase": "PPA Invoice", "labels": {}},
+                         "ap": {"subject_terms": ["invoice"],
+                                "relay_senders": ["billing-relay@fairhaven.example",
+                                                  "someone@elsewhere.example"]}},
+    }
+
+    @pytest.fixture()
+    def cfg(self, monkeypatch):
+        conf = {k: dict(v) for k, v in self.CFG.items()}
+        monkeypatch.setattr(g, "get_config", lambda name: conf.get(name, {}))
+        monkeypatch.setattr(g, "ap_labels", lambda: {"parent": "Acme-invoice",
+                                                     "completed": "Acme-invoice/Completed"})
+        return conf
+
+    def test_both_arms_negate_internal_non_forwards(self, cfg):
+        for spec in g.ap_filter_specs():
+            neg = spec["criteria"]["negatedQuery"]
+            assert "(from:fairhaven.example " in neg
+            assert "-subject:fwd -subject:fw)" in neg, "a forwarded bill must still be AP"
+
+    def test_group_relays_on_our_domain_are_kept(self, cfg):
+        assert g.ap_relay_senders() == ["operations@fairhaven.example",
+                                        "billing-relay@fairhaven.example"]
+        neg = g.ap_filter_specs()[0]["criteria"]["negatedQuery"]
+        assert "-from:operations@fairhaven.example" in neg
+        assert "-from:billing-relay@fairhaven.example" in neg
+        assert "elsewhere.example" not in neg, "only our own domain needs exempting"
+
+    def test_no_domain_means_no_internal_clause(self, cfg):
+        cfg["tenant"] = {}
+        neg = g.ap_filter_specs()[0]["criteria"]["negatedQuery"]
+        assert "from:" not in neg
+        assert neg == 'SIPP OR subject:"PPA Invoice"'
+
+    def test_a_placeholder_relay_is_not_exempted(self, cfg):
+        cfg["company-profile"]["notification_email"] = "CHANGE_ME@fairhaven.example"
+        assert "operations@fairhaven.example" not in g.ap_relay_senders()
+        assert not any("change_me" in a for a in g.ap_relay_senders())
+
+
 def test_ap_filters_label_only_the_ap_label():
     parent = g.ap_labels()["parent"]
     for spec in g.ap_filter_specs():

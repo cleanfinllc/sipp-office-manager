@@ -24,12 +24,12 @@ IMPORTANT CONTEXT — Company & entities (these are OUR side, NOT vendors):
 
   PORTFOLIO LLC entities (SPVs managed by {{ parent_line }}):
 {{ entity_list or "    (none configured)" }}
-    These bill CUSTOMERS under PPA agreements. Any document sent BY or ON BEHALF OF
-    these entities is a payment notice (AR), NOT an AP invoice — no matter who it is
-    addressed to.
+    These bill CUSTOMERS under PPA agreements. Any invoice or statement sent BY or ON
+    BEHALF OF these entities is OUR invoice (AR), NOT an AP invoice — no matter who it
+    is addressed to.
 
 RULE: If the BILLER NAMED ON THE DOCUMENT is {{ parent_line }} or any of the portfolio LLCs
-above, classify it as "payment_notice" or "other" — NEVER as "invoice". Judge by the
+above, classify it as "ar_invoice" — NEVER as "invoice". Judge by the
 BILLER printed on the document; the bill-to party is irrelevant to this rule.
 
   "BILLER" means the party the document says is owed money — the letterhead, the
@@ -54,15 +54,20 @@ Classify the document as exactly one of:
 - "invoice"        → A true AP invoice: a bill FROM an external vendor requesting payment
                      for goods/services delivered. The SENDER is an outside party.
                      Has vendor name, invoice number, line items, amount due, payment terms.
-- "payment_notice" → A payment remittance, advice, receipt, or notice showing a payment
-                     WAS MADE or WAS RECEIVED. Includes:
-                     • Any document from one of the portfolio LLCs listed above
-                     • PPA payment notices / solar energy payment statements
-                     • "Payment Notice", "Payment Advice", "Remittance Advice"
-                     • Documents with "Amount Paid", "Payment Sent", "Payment Received"
-                     These are AR-related, NOT AP — reject them.
+- "ar_invoice"     → OUR invoice: an invoice, PPA invoice or billing statement whose
+                     BILLER is {{ parent_line }} or one of the portfolio LLCs above,
+                     whoever it is addressed to and whoever forwarded it.
+- "ar_remittance"  → A payment TO us: a remittance advice, payment notice, check stub or
+                     payment confirmation in which a customer / offtaker / city pays
+                     {{ parent_line }} or one of the portfolio LLCs (the PAYEE is ours).
+- "payment_notice" → A receipt or confirmation of a payment WE made to an outside vendor
+                     ("Payment Received — thank you", a card payment confirmation), or a
+                     payment notice whose direction you cannot tell. Not a bill.
 - "credit_memo"    → A vendor credit note reducing an existing invoice amount.
 - "other"          → Anything else (utility statements, reports, marketing, etc.)
 
-Return JSON: {"classification": "invoice|payment_notice|credit_memo|other", "reason": "brief explanation", "vendor": "vendor name if identifiable or null"}
+Payment direction decides between "ar_remittance" and "payment_notice": who is PAID?
+If the payee is {{ parent_line }} or a portfolio LLC, it is "ar_remittance". If the payee
+is an outside company, it is "payment_notice". If neither is clear, "payment_notice".
 
+Return JSON: {"classification": "invoice|ar_invoice|ar_remittance|payment_notice|credit_memo|other", "reason": "brief explanation", "vendor": "vendor name if identifiable or null"}
