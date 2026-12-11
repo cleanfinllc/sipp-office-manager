@@ -90,10 +90,16 @@ def test_open_list_still_excludes_review(review_queue_sql):
 class TestFrontEnd:
     @pytest.fixture(scope="class")
     def renderer(self) -> str:
-        m = re.search(r"async function loadApReviewQueue\(\)[\s\S]*?\n\}\n",
-                      TEMPLATE.read_text())
-        assert m, "loadApReviewQueue not found in the template"
-        return m.group(0)
+        """The loader and the renderer: loading and drawing were split when the
+        queue gained kind/text filters and the bulk bar (2026-12-11)."""
+        src = TEMPLATE.read_text()
+        parts = []
+        for name in ("async function loadApReviewQueue()",
+                     "function renderApReviewQueue()"):
+            m = re.search(re.escape(name) + r"[\s\S]*?\n\}\n", src)
+            assert m, f"{name} not found in the template"
+            parts.append(m.group(0))
+        return "\n".join(parts)
 
     def test_ar_rows_are_sorted_not_filtered(self, renderer):
         assert ".sort(" in renderer, "AR rows are ordered last, not removed"
@@ -106,3 +112,16 @@ class TestFrontEnd:
 
     def test_ar_rows_are_marked(self, renderer):
         assert "AR" in renderer and "arCount" in renderer
+
+    def test_no_kind_is_preselected(self):
+        """The kind filter starts on All; a default that hid AR rows would be
+        the original hole reached by a different route."""
+        src = TEMPLATE.read_text()
+        assert "let _apReviewKind = '';" in src
+
+    def test_bulk_bar_acts_only_on_rows_the_filters_show(self):
+        """A bulk dismiss must never touch a row the operator cannot see."""
+        src = TEMPLATE.read_text()
+        m = re.search(r"async function reviewBulk\(action\)[\s\S]*?\n\}\n", src)
+        assert m, "reviewBulk not found"
+        assert "_apReviewTargets(_apReviewVisible())" in m.group(0)

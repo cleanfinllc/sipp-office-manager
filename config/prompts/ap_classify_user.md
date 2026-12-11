@@ -22,7 +22,7 @@ Document text (first 2500 chars):
 Instructions:
 - Decide AR vs AP from the BILLER PRINTED ON THE DOCUMENT, not from the email sender.
 - If the BILLER is {{ parent or "our parent company" }} or one of our portfolio LLCs listed above, it is OUTGOING
-  (AR) — classify as "payment_notice" or "other", NOT "invoice" — even when the
+  (AR) — classify as "ar_invoice", NOT "invoice" — even when the
   bill-to party is an outside customer.
 - An email FROM a {{ domain or "our own" }} address does NOT by itself make the attachment ours: staff
   forward external vendor bills into this mailbox from their own address. If the
@@ -31,5 +31,7 @@ Instructions:
 - If the sender domain matches a known AP domain, lean toward "invoice" unless the
   document content clearly contradicts it (e.g., says "Payment Received").
 - Vendor reports, field-visit summaries, work-order confirmations → "other".
-- Remittance advice, payment notices, payment confirmations → "payment_notice".
+- Remittance advice, payment notices, payment confirmations: decide who is PAID.
+  Paid to {{ parent or "our parent company" }} or one of our LLCs → "ar_remittance";
+  paid to an outside company, or unclear → "payment_notice".
 Classify this document.

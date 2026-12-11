@@ -21,7 +21,14 @@
     "",
     "ap.subject_terms feed the second AP filter arm, the one that carries no",
     "attachment requirement. Portal-style vendors (ERP, accounting SaaS) send a",
-    "link rather than a PDF and are invisible to an attachment-gated filter."
+    "link rather than a PDF and are invisible to an attachment-gated filter.",
+    "",
+    "Both AP arms exclude mail from the tenant's own domain unless the subject is",
+    "a forward (Fwd/FW): staff forward vendor bills in, but internal threads that",
+    "merely mention an invoice are not AP. ap.relay_senders lists extra addresses",
+    "on the tenant domain that RELAY outside mail (Google Groups vendors bill",
+    "through) and must stay in AP; company-profile notification_email is",
+    "included automatically. Changing it needs `scripts/gmail_intake.py --filters`."
   ],
   "ar": {
     "labels": {
@@ -41,6 +48,7 @@
     "keep_in_inbox": true
   },
   "ap": {
-    "subject_terms": ["invoice", "bill", "statement", "past due", "remittance"]
+    "subject_terms": ["invoice", "bill", "statement", "past due", "remittance"],
+    "relay_senders": []
   }
 }

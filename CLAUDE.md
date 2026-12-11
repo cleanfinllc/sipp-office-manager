@@ -1402,6 +1402,40 @@ Note the Completed label means "AP has processed this message", **not** "a human
 dealt with it" — it is applied whatever the outcome, including when every
 attachment went to `_Review`.
 
+### What never reaches the review queue (2026-12-11)
+
+The queue held 213 rows, nearly all noise. Three routes now keep it out, and
+each leaves the document reachable somewhere:
+
+- **Our own correspondence is not AP.** Both AP Gmail filter arms negate
+  `(from:<tenant domain> -from:<relays> -subject:fwd -subject:fw)`
+  (`core/gmail_intake._internal_correspondence_clause`). Arm A matched
+  "invoice" anywhere in the body, so every internal thread with a PDF was
+  labelled AP and archived (108 rows). A forward stays in — staff inject bills
+  that way — and so does a group relay (`'Acme Pest' via Operations`), derived
+  from company-profile `notification_email` plus mail-routing
+  `ap.relay_senders`. **Filters change only when `scripts/gmail_intake.py
+  --filters` runs, and never retroactively.**
+- **AR goes to the AR labels, not to review.** The classifier has
+  `ar_invoice` (the biller is our parent or an LLC) and `ar_remittance` (the
+  PAYEE is ours); a regex payment-notice hit asks the model which way the money
+  moved, and an unsure or unavailable answer stays `payment_notice` in review.
+  An AR document gets no row and no Drive copy; the message gets the AR
+  labels (parent + Invoices / Paid, and INBOX back on Gmail when
+  `ar.keep_in_inbox`) in the same call as Completed, after the commit. An
+  AR-only message logs `ar_routed`, which `NO_ROW_RESULTS` keeps out of the
+  `--requeue-lost` mailbox sweep. With no AR label tree configured, AR
+  documents stay review rows.
+- **A bill's companions are not review rows.** When a message yields an
+  invoice, its readable `report`/`other` PDFs (a site survey beside the bill —
+  47 rows) are listed in the scan log and left in the email. A PDF with no text
+  is never "supporting": it may be a second bill.
+
+Pinned by `tests/unit/test_ap_step1_routing.py`, `tests/unit/test_gmail_intake.py`
+(`TestInternalCorrespondence`) and `modules/ap-checker/tests/test_classifier.py`
+(`TestPaymentDirection`). None of this touches rows already in review; clear
+those with the queue's bulk bar.
+
 ### `paid` is a terminal status; a backfill is the only writer
 
 Vendor invoices that arrive through an internal Google Group (`'Acme Pest'
@@ -1577,17 +1611,29 @@ is covered by Step 1 passing `exclude=`.
 
 ### `dismissed` is a human click, one-way, and destroys the reason
 
-Only three writers set it, all `@require_role("admin","finance")` routes:
+Only these writers set it, all `@require_role("admin","finance")` routes:
 `POST /api/ap/dismiss` (the ✕ on an AP Invoices row),
-`POST /api/ap/review-reclassify` with action ≠ `promote`, and the Inbox Triage
-trash (`_ap_trash_batch`) when it trashes a `review` row's PDF. **No agent or
-scheduled job ever writes it** — so a dismissed row was always a person, which
-is worth knowing before assuming an automation bug.
+`POST /api/ap/review-reclassify` with action `dismiss`, the Review Queue's bulk
+bar `POST /api/ap/review-bulk` (both through `_reclassify_review_row`), and the
+Inbox Triage trash (`_ap_trash_batch`) when it trashes a `review` row's PDF.
+**No agent or scheduled job ever writes it** — so a dismissed row was always a
+person, which is worth knowing before assuming an automation bug. A bulk
+action writes an `ap_review_bulk` audit event naming the ids it changed.
 
-The two older writers set `error_message=NULL`, so dismissing **erases the
-Gemini classification rationale**. The trash writer **preserves** it: the row is
-already leaving the review queue, and the rationale is the one thing worth
-keeping. There is no Undismiss: the row leaves the Open list,
+`POST /api/ap/dismiss` sets `error_message=NULL`, so dismissing from the Open
+list **erases the Gemini classification rationale**. The review-queue paths and
+the trash writer **preserve** it (review-queue since 2026-12-11): the rationale
+is the only record of why intake let the document in, which is what an
+intake-noise review reads.
+
+**The Review Queue is acted on in bulk.** It held 213 rows on 2026-12-11, nearly
+all noise. Kind chips and a text box filter it; the bar on the right acts on
+the TICKED rows, or on every row the filters show when none are ticked, and
+never on a hidden row. Requests are chunked to `_AP_REVIEW_MAX_BATCH` (promote
+10 — a Drive move per row — dismiss 100), each row commits alone, and a row
+that is refused or gone is reported rather than counted. The queue's cap is
+2000; at 200 it had hidden 13 rows. Pinned by `tests/unit/test_ap_review_bulk.py`
+and `tests/e2e/test_ap_review_bulk_browser.py`. There is no Undismiss: the row leaves the Open list,
 is not in the review queue (which selects `status='review'`), and
 `/api/ap/retry` accepts only `status='error'`. Recovery is an UPDATE back to
 `status='fetched'` — the pipeline then reparses and re-derives vendor, amount

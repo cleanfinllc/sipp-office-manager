@@ -40,7 +40,13 @@ def test_promote_checks_for_an_existing_active_row():
     Python `dup['id'] != invoice_id` check raced an unordered fetchone() and
     could silently pass."""
     src = AP_BLUEPRINT.read_text()
-    assert "if action == \"promote\":" in src
+    # One implementation behind the per-row button AND the bulk bar
+    # (2026-12-11): both routes must call it, or the guard could exist on one
+    # path only.
+    assert "def _reclassify_review_row(" in src
+    for route in ("def api_ap_review_reclassify(", "def api_ap_review_bulk("):
+        body = src.split(route, 1)[1].split("\n@ap_bp.route", 1)[0]
+        assert "_reclassify_review_row(conn" in body, f"{route} bypasses the shared helper"
     assert "SELECT id, status, gmail_message_id FROM invoices" in src
     assert "WHERE attachment_filename = %s" in src
     # Derived from the status sets (D6) rather than hand-typed: "active" is
