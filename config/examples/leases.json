@@ -1,0 +1,17 @@
+{
+  "_comment": "EXAMPLE — Sale-leaseback and operating leases. Copy to ../leases.json and fill in.",
+  "leases": [
+    {
+      "id": "slb_001",
+      "type": "sale_leaseback",
+      "lessee": "ProjectCo LLC",
+      "lessor": "Leasing Company",
+      "asset_ids": ["site_001", "site_002"],
+      "annual_rent": 350000.00,
+      "start_date": "2026-03-01",
+      "end_date": "2046-03-01",
+      "purchase_option_pct": 0.10,
+      "classification": "operating"
+    }
+  ]
+}

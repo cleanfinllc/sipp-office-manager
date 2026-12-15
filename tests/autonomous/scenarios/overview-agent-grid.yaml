@@ -1,0 +1,16 @@
+id: overview-agent-grid
+title: Overview — #agent-grid renders one [data-agent] per configured agent
+risk: read_only
+tab: overview
+steps:
+  - navigate to the dashboard root and dismiss the splash overlay
+  - open the overview tab
+  - wait until #agent-grid renders its tiles
+assertions:
+  - "one [data-agent] tile per agent returned by /api/agents (config-derived, no tenant literals)"
+  - "no dead tiles — every tile is clickable or visibly disabled"
+  - "no console errors other than the known-benign allowlist"
+telemetry:
+  - path: /api/agents
+    expect_status: 200
+cleanup: none

@@ -1,0 +1,37 @@
+[
+  {
+    "incident_id": 901,
+    "as_of": "2026-09-02T09:00:00",
+    "reality_action": "draft_vendor_followup",
+    "reality_suspect": "",
+    "source": "dispatch@2026-09-02"
+  },
+  {
+    "incident_id": 902,
+    "as_of": "2026-09-05T14:00:00",
+    "reality_action": "escalate_to_human",
+    "reality_suspect": "",
+    "source": "escalation@2026-09-05"
+  },
+  {
+    "incident_id": 903,
+    "as_of": "2026-09-09T11:00:00",
+    "reality_action": "request_transition",
+    "reality_suspect": "",
+    "source": "service_report@2026-09-09"
+  },
+  {
+    "incident_id": 904,
+    "as_of": "2026-09-12T16:00:00",
+    "reality_action": "request_transition",
+    "reality_suspect": "closed_without_dispatch",
+    "source": "close@2026-09-12"
+  },
+  {
+    "incident_id": 905,
+    "as_of": "2026-09-15T10:00:00",
+    "reality_action": "draft_vendor_followup",
+    "reality_suspect": "",
+    "source": "dispatch@2026-09-15"
+  }
+]

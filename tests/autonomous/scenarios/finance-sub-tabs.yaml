@@ -1,0 +1,35 @@
+id: finance-sub-tabs
+title: Capital & Finance — all 9 [data-fin-sub] panels load into
+risk: read_only
+tab: finance
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the finance tab
+- 'for each of budget, debt, dscr, ingest, packs, qa, reserves, tax-equity, terms: open the [data-fin-sub]
+  sub-tab and wait for its content'
+assertions:
+- 'every [data-fin-sub] panel leaves Loading… inside #fin-sub-content'
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/finance/
+  expect_status: 200
+cleanup: none
+actions:
+- click: '[data-fin-sub="budget"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="debt"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="dscr"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="ingest"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="packs"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="qa"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="reserves"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="tax-equity"]'
+- wait_ms: 1200
+- click: '[data-fin-sub="terms"]'
+- wait_ms: 1200

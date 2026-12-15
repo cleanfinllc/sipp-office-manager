@@ -1,0 +1,19 @@
+id: ap-invoices-filters
+title: AP Tools — open/all filters re-render the invoice table
+risk: read_only
+tab: ap
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the AP Tools tab, then the Invoices sub-tab
+- toggle the open/all filter and wait for the table to re-render
+assertions:
+- the invoice table re-renders on each filter change
+- '#ap-action-error is empty'
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/ap/
+  expect_status: 200
+cleanup: none
+actions:
+- click: '[data-ap-sub="ap-invoices"]'
+- wait_ms: 2000

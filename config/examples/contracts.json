@@ -1,0 +1,41 @@
+{
+  "_comment": "Contract ledger seed data",
+  "contracts": [
+    {
+      "counterparty": "Utility Co",
+      "contract_type": "ppa",
+      "project_co": "Example LLC",
+      "start_date": "2024-01-01",
+      "end_date": "2044-01-01",
+      "key_dates": [
+        {
+          "label": "Escalator Anniversary",
+          "date": "2025-01-01",
+          "reminder_days": 30
+        }
+      ],
+      "terms": {
+        "escalator_pct": 2.0,
+        "rate_per_kwh": 0.08,
+        "production_guarantee": {
+          "model": "meor_weather_adjusted | fixed_annual_kwh",
+          "params": {
+            "guarantee_rate": 0.8,
+            "trueup_period_years": 3,
+            "remedy": "reduced_savings"
+          },
+          "type": "annual_kwh",
+          "guaranteed_kwh_per_year": 100000,
+          "year_schedule": [
+            100000,
+            99500,
+            99003
+          ],
+          "measurement": "rolling_12mo",
+          "shortfall_rate_per_kwh": 0.0,
+          "basis": "Exhibit 5 reference"
+        }
+      }
+    }
+  ]
+}

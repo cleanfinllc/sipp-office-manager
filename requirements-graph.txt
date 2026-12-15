@@ -1,0 +1,6 @@
+# Optional extra for Microsoft Graph (backlog W4) — NOT in requirements.txt.
+# The package must import cleanly without these (test_provider_abstractions.py
+# pins that). Install only for OneDrive/SharePoint/Graph-mail tenants:
+#   pip install -r requirements-graph.txt
+msgraph-sdk>=1.0.0
+azure-identity>=1.15.0

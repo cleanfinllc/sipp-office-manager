@@ -1,0 +1,13 @@
+{
+  "_comment": "Billing parties the file renamer recognises on a document. The KEY becomes the token in the filename (Biller_Type_Entity_Account_Month_Year.pdf); the values are strings searched for in the PDF text, case-insensitively. Real tenant values belong in config/local/billing-parties.json — this tracked copy is a placeholder template. The renamer appends billers it has not seen to config/local/billing-parties-learned.json (or, in the cloud, to gs://<bucket>/config/local/billing-parties-learned.json); it never writes this file.",
+  "CHANGE_ME_BankName": [
+    "CHANGE ME BANK",
+    "CHANGE ME BANCORP"
+  ],
+  "CHANGE_ME_UtilityName": [
+    "CHANGE ME UTILITY"
+  ],
+  "CHANGE_ME_VendorName": [
+    "CHANGE ME VENDOR"
+  ]
+}

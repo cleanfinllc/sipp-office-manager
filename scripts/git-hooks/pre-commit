@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# pre-commit — the fast local-CI subset, run by git before a commit is created.
+#
+# WHY: this replaced the GitHub secret-scan + config-validation jobs, and both
+# were worth far more BEFORE the commit existed than after it was pushed. The
+# fast phases are seconds; the full suite belongs on push, not here.
+#
+# Installed by scripts/install-git-hooks.sh. Bypass with:  git commit --no-verify
+set -uo pipefail
+
+REPO_DIR="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$REPO_DIR" || exit 0
+
+[[ "${SKIP_LOCAL_CI:-}" == "1" ]] && { echo "pre-commit: SKIP_LOCAL_CI=1 — local CI skipped"; exit 0; }
+
+exec bash "$REPO_DIR/scripts/local-ci.sh" --fast

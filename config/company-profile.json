@@ -1,0 +1,43 @@
+{
+  "company_name": "CHANGE_ME",
+  "company_short": "CHANGE_ME",
+  "admin_name": "CHANGE_ME",
+  "company_address": "CHANGE_ME",
+  "default_llc_name": "CHANGE_ME",
+  "admin_email": "CHANGE_ME@example.com",
+  "notification_email": "CHANGE_ME@example.com",
+  "notification_name": "CHANGE_ME",
+  "website": "https://CHANGE_ME.example.com",
+  "timezone": "America/Los_Angeles",
+  "fiscal_year_start_month": 1,
+  "currency": "USD",
+  "internal_subject_prefix": "SIPP - ",
+  "gmail": {
+    "from_email": "CHANGE_ME@example.com",
+    "credentials_dir": "credentials"
+  },
+  "outbound_email": {
+    "_note": "Outbound vendor/offtaker mail (core/outbound_mail.py). from_email must be the mailbox or a VERIFIED send-as alias of it. delivery.<flow> is 'send' or 'draft' (default draft): om_vendor = O&M dispatch/escalation/close-out, om_admin_notice = quote-approval and completion notices to the admin, ppa_invoice = monthly PPA invoices. Under 'send', a flagged PPA invoice or a dispatch-review-flagged visit is still held as a draft.",
+    "from_name": "CHANGE_ME",
+    "from_email": "CHANGE_ME@example.com",
+    "signature": "CHANGE_ME",
+    "delivery": {
+      "om_vendor": "draft",
+      "om_admin_notice": "draft",
+      "ppa_invoice": "draft"
+    }
+  },
+  "branding": {
+    "primary_color": "#1a6b3c",
+    "gradient_colors": [
+      "#1a6b3c",
+      "#0d4a2a",
+      "#082d1a"
+    ],
+    "logo_text": "CHANGE_ME"
+  },
+  "qbo": {
+    "redirect_uri": "https://CHANGE_ME.example.com"
+  },
+  "notes": "Company profile used by all Office Manager modules. Edit this file to rebrand for a different company. admin_email is the default sender and notification recipient."
+}

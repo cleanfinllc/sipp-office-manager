@@ -1,0 +1,11 @@
+{
+  "_comment": "EXAMPLE — Monthly P50/P90 expected production per LLC (from PVsyst or the financial model). Copy to ../production-baseline.json. When an LLC is absent, sync_finance_terms.py DERIVES p50 from entities.json (system_kw_dc x hours x cf_default_pct).",
+  "baselines": [
+    {
+      "project_co": "Example LLC",
+      "source": "pvsyst",
+      "monthly_p50_kwh": [21000, 24000, 31000, 36000, 41000, 43000, 44000, 42000, 36000, 30000, 23000, 19000],
+      "monthly_p90_kwh": [18900, 21600, 27900, 32400, 36900, 38700, 39600, 37800, 32400, 27000, 20700, 17100]
+    }
+  ]
+}

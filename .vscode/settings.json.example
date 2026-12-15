@@ -1,0 +1,5 @@
+{
+  "cline.apiProvider": "openai",
+  "cline.openAiBaseUrl": "https://api.z.ai/v1/",
+  "cline.openAiModelId": "glm-5.1"
+}

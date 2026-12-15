@@ -1,0 +1,10 @@
+{
+  "_comment": "Tracked files the tenant-data scan cannot read as text (images). Each was LOOKED AT by a person before it was published, and is pinned by its sha256: a new or changed binary fails tests/unit/test_no_tenant_data_in_tracked_files.py until someone opens it, confirms it shows no tenant name, site, document or screenshot of real data, and records the new hash here.",
+  "files": {
+    "dashboard/static/sipp-logo.png": "e95e1064e6a0a8d079be5565d9ac65d261c41f330641a86aa9617761208f2be9",
+    "dashboard/static/sipp-splash.png": "8fe82a6797350981f95e0f0b4f73fec22e2c339638764e7d3f353631612bfcfc",
+    "images/Gemini_Generated_Image_i66q4ki66q4ki66q.png": "e95e1064e6a0a8d079be5565d9ac65d261c41f330641a86aa9617761208f2be9",
+    "images/Gemini_Generated_Image_vohehavohehavohe.png": "8fe82a6797350981f95e0f0b4f73fec22e2c339638764e7d3f353631612bfcfc",
+    "images/sipp-office-manager-marketing.jpeg": "4322c767706119b3f00d86df38c20247505420d363c986d47158cee4e52410bf"
+  }
+}

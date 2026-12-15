@@ -1,0 +1,4 @@
+{
+  "_comment": "Template lease terms. Replace with your real lease data in config/local/leases.json.",
+  "leases": []
+}

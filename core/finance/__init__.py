@@ -1,0 +1,1 @@
+"""core/finance — Capital structure engines for v2 (finance_db)."""

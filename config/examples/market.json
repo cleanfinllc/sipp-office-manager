@@ -1,0 +1,22 @@
+{
+  "_comment": "Market/tariff config for EMS dispatch optimization",
+  "iso_config": {
+    "caiso": {"oasis_url": "https://oasis.caiso.com/oasisapi", "nodes": []},
+    "pjm":   {"lmp_url": "https://api.pjm.com/api/v1/lmp", "nodes": []}
+  },
+  "default_tariffs": [
+    {
+      "project_co": "Example LLC",
+      "utility": "PG&E",
+      "effective_date": "2024-01-01",
+      "season": "summer",
+      "tou_periods": [
+        {"name": "off-peak", "start_h": 0, "end_h": 12, "rate_per_kwh": 0.06},
+        {"name": "peak", "start_h": 12, "end_h": 18, "rate_per_kwh": 0.15},
+        {"name": "off-peak", "start_h": 18, "end_h": 24, "rate_per_kwh": 0.06}
+      ],
+      "demand_charge_per_kw": 15.0,
+      "export_rate_per_kwh": 0.04
+    }
+  ]
+}

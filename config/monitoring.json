@@ -1,0 +1,17 @@
+{
+  "_note": "Monitoring system email patterns - for AlsoEnergy or other monitoring platforms. NOT read by core/providers/monitoring/factory.py (provider selection lives in config/energy-sources.json); an older factory looked here for default_provider/providers keys that never existed.",
+  
+  "alsoenergy": {
+    "alert_sender": "powertrack@alsoenergy.com",
+    "format_a_subject_prefix": "Detected:",
+    "format_b_subject_prefix": "Stem PowerTrack Alert Summary for",
+    "daily_brief_sender": "",
+    "daily_brief_search_in": "inbox",
+    "daily_brief_subject_prefix": "Solar: Daily Inverter Performance Brief",
+    "daily_brief_subject_date_format": "[MM-DD-YYYY]",
+    "cf_report_sender": "",
+    "cf_report_search_in": "inbox",
+    "cf_report_subject_prefix": "Inverter Capacity Factors -",
+    "cf_report_attachment_extensions": [".xlsx", ".csv"]
+  }
+}

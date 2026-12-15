@@ -1,0 +1,14 @@
+name: sipp-azure
+runtime:
+  name: python
+  options:
+    # Local venv that has pulumi_azure_native installed (.w10venv at repo
+    # root). Operator-specific; point this at whatever venv holds the SDK.
+    virtualenv: ../../.w10venv
+description: SIPP Office Manager — Azure infrastructure
+
+# Config defaults are declared in __main__.py via config.get(..., default);
+# stack-specific values live in Pulumi.{stack}.yaml (see Pulumi.example.yaml).
+# NB: a top-level `config:` schema block with type:/default: is only valid in a
+# Pulumi.template.yaml. The previous file declared one and Pulumi could not load
+# the project at all — verified against HEAD on 2026-08-12.

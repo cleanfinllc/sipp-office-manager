@@ -1,0 +1,22 @@
+id: chat-quick-prompt
+title: 'Chat — quick-prompt chip fills #chat-input and sends via /api/chat'
+risk: read_only
+tab: chat
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- 'click the first quick-prompt chip (.qp-pill) — fills #chat-input'
+- 'click #chat-send and wait for the assistant reply'
+assertions:
+- 'POST /api/chat returns 200 and the reply renders in #chat-messages'
+- the prompt is ANALYST-mode (read-only SQL) — no agent run is queued
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/chat
+  expect_status: 200
+  note: 'measured 2026-08-19: sendChat() posts /api/chat; the client never calls /api/execute/ from chat
+    — that expectation was aspirational. X-CSRFToken rides via the global fetch wrapper.'
+cleanup: none
+actions:
+- click: .qp-pill
+- click: '#chat-send'
+- wait_ms: 45000

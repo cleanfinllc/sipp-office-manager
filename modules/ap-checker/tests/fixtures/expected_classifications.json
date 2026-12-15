@@ -1,0 +1,10 @@
+{
+  "invoice_service_vendor.pdf": "invoice",
+  "invoice_standard.pdf": "invoice",
+  "invoice_utility_style.pdf": "invoice",
+  "invoice_with_po.pdf": "invoice",
+  "notice_payment_received.pdf": "review",
+  "report_field_visit.pdf": "review",
+  "report_inspection.pdf": "review",
+  "report_panel_wash.pdf": "review"
+}

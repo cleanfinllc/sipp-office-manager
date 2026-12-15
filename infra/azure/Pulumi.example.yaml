@@ -1,0 +1,19 @@
+# Copy to Pulumi.<stack>.yaml (or set via `pulumi config set sipp:<key>` for an
+# Azure stack. Anything you would not commit goes through
+# `pulumi config set --secret sipp:dbPassword <password>`.
+config:
+  sipp:tenantId: your-tenant-slug
+  sipp:location: eastus
+  sipp:logLevel: "INFO"
+  sipp:jobsPaused: "false"
+  sipp:seedSecretPlaceholders: "true"
+  sipp:dbAdminUser: "sipp_admin"
+  sipp:scheduleUtcOffsetHours: "8"
+  # Escape hatch for cross-tenant deploys; default = ambient `az login` tenant.
+  # sipp:keyVaultTenantId: <aad-tenant-guid>
+  # Deployer override for CI/service-principal deploys; default = ambient login.
+  # sipp:deployerObjectId: <aad-object-guid>
+  # Set with: pulumi config set --secret sipp:dbPassword <password> --stack <name>
+  sipp:dbPassword:
+    secure: SET_VIA_PULUMI_CONFIG_SET_SECRET
+encryptionsalt: SET_VIA_PULUMI_UP

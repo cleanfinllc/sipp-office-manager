@@ -1,0 +1,184 @@
+version: "3.9"
+
+# Local deployment — all services run in Docker under WSL2.
+# On first start the postgres service automatically restores from the most
+# recent backup in ./backups/ via db/local-init/restore.sh.
+#
+# Quick start:
+#   cp .env.local.example .env.local   # fill in GEMINI_API_KEY
+#   bash scripts/local-deploy.sh       # build + start
+#   bash scripts/local-deploy.sh logs  # tail logs
+
+services:
+
+  # ── Local PostgreSQL (replaces Cloud SQL + cloud-sql-proxy) ────────────────
+  postgres:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ROOT_PASSWORD:-postgres_admin}
+      # DB_PASSWORD is passed to restore.sh so sipp_app gets the same password
+      # that the scheduler and dashboard containers use to connect.
+      DB_PASSWORD: ${DB_PASSWORD:-sipp_local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/local-init:/docker-entrypoint-initdb.d:ro
+      - ./backups:/backups:ro
+    ports:
+      - "127.0.0.1:15433:5432"  # 5433 currently sits in a Windows Hyper-V dynamic port-exclusion range
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Cloud SQL Auth Proxy sidecar (cloud-production profile only) ───────────
+  # After the W5 cutover (2026-08-14) cloud is production: the desktop trio
+  # (bank_downloader, file_renamer, cash_management) + bess_sizing run locally
+  # under DEPLOY_PROFILE=cloud and write to CLOUD SQL through this sidecar.
+  # Started only when COMPOSE_PROFILES=cloud (set in .env by the operator);
+  # a local-production tenant never sees it. CLOUD_SQL_INSTANCE and
+  # GCLOUD_ADC_FILE are interpolated from .env (gitignored — tenant data).
+  cloudsql-proxy:
+    profiles: ["cloud"]
+    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2
+    # root: the image's nonroot user (65532) cannot read the operator's
+    # mode-600 ADC file through the WSL-share mount. Local-only sidecar.
+    user: "0"
+    command:
+      - "--address=0.0.0.0"
+      - "--port=5432"
+      - "${CLOUD_SQL_INSTANCE:-}"
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /adc.json
+    volumes:
+      - "${GCLOUD_ADC_FILE:-/dev/null}:/adc.json:ro"
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Scheduler — all 8 agents via APScheduler ───────────────────────────────
+  scheduler:
+    build:
+      context: .
+      target: local-scheduler
+      args:
+        GIT_SHA: "${GIT_SHA:-unknown}"
+        GIT_DIRTY: "${GIT_DIRTY:-unknown}"
+        BUILD_TIME: "${BUILD_TIME:-unknown}"
+    image: sipp-local-scheduler
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      # /mnt/j was the Windows J: drive, removed in the 2026-07-25 Linux-only
+      # migration along with LocalFileStore. Storage is Drive/GCS/S3 now; the
+      # mount only created an empty root-owned directory.
+      - ./credentials:/app/credentials
+      - ./config:/app/config:ro
+      - ./modules:/app/modules
+      - ./logs:/app/logs
+      # Host X socket — bank_downloader drives a HEADED Chromium so a human can
+      # complete bank MFA. X11_SOCKET_DIR is written to .env by
+      # scripts/local-deploy.sh; the default here is right for native Linux
+      # Docker AND for Docker Desktop 29+/Compose 5+ run from a WSL shell.
+      # The 2026-08 Docker Desktop needed the WSL share form instead (a plain
+      # path resolved to the daemon VM's empty directory), which is why the
+      # hardcoded mount this service already had never carried a display; the
+      # current Desktop REJECTS that form and bind-mounts plain distro paths
+      # correctly (verified 2026-09-15 — see write_compose_env in
+      # scripts/local-deploy.sh). On WSL2 the window appears on the Windows
+      # desktop through WSLg with no extra setup.
+      - "${X11_SOCKET_DIR:-/tmp/.X11-unix}:/tmp/.X11-unix"
+    env_file: .env.local
+    environment:
+      # cloud production: DB_CONTAINER_HOST=cloudsql-proxy in .env routes all
+      # container DB traffic to Cloud SQL through the sidecar above. Unset,
+      # the local postgres service remains the target (local production).
+      DB_HOST: "${DB_CONTAINER_HOST:-postgres}"
+      DB_PORT: "5432"
+      DB_USER: sipp_app
+      DISPLAY: "${DISPLAY:-:0}"
+      # GDriveFileStore uses this token (must have gmail + drive scopes).
+      # DEDICATED Drive token — never written by the daily Gmail agents (they
+      # only rewrite token-<agent>.json and would downgrade the access token to
+      # gmail-only scope on refresh, breaking Drive archival). To (re)mint it:
+      #   python3 modules/ap-checker/scripts/setup-auth.py   # consents gmail+drive
+      #   rm credentials/token-ap.json && re-run if it only refreshed (no consent)
+      #   cp credentials/token-ap.json credentials/gdrive-token.json
+    restart: unless-stopped
+    # No HTTP port — health is a liveness heartbeat refreshed every 60s by an
+    # APScheduler interval job (scheduler.py). Unhealthy if the file is missing or
+    # older than 180s (3 missed beats = a hung scheduler loop).
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import time,pathlib,sys; p=pathlib.Path('/app/db/scheduler_heartbeat'); sys.exit(0 if p.exists() and time.time()-float(p.read_text().strip())<180 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # ── Dashboard — Flask on port 5050 ─────────────────────────────────────────
+  dashboard:
+    build:
+      context: .
+      target: local-dashboard
+      args:
+        GIT_SHA: "${GIT_SHA:-unknown}"
+        GIT_DIRTY: "${GIT_DIRTY:-unknown}"
+        BUILD_TIME: "${BUILD_TIME:-unknown}"
+    image: sipp-local-dashboard
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./credentials:/app/credentials
+      - ./config:/app/config:ro
+      - ./modules:/app/modules
+      - ./logs:/app/logs
+      # Same X socket as the scheduler (see the note there). The dashboard runs
+      # Local Services as subprocesses of the Launch button, so bank_downloader's
+      # headed Chromium needs a display here too — this mount was missing, and
+      # Playwright died with "Missing X server or $DISPLAY" on every launch.
+      - "${X11_SOCKET_DIR:-/tmp/.X11-unix}:/tmp/.X11-unix"
+    env_file: .env.local
+    environment:
+      DB_HOST: "${DB_CONTAINER_HOST:-postgres}"
+      DB_PORT: "5432"
+      # DEPLOY_PROFILE deliberately NOT hardcoded here: it flows from
+      # .env.local (cloud after the W5 cutover), defaulting to local when
+      # unset — a hardcoded "local" made the cutover flip a compose edit.
+      DB_USER: sipp_app
+      PORT: "5050"
+      DISPLAY: "${DISPLAY:-:0}"
+    ports:
+      - "127.0.0.1:5050:5050"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5050/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  # Named volume — survives container restarts; only the init script runs on
+  # first start (when the volume is empty). Subsequent restarts use live data.
+  postgres_data:

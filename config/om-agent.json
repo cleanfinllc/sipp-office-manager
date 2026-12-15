@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "default_mode": "shadow",
+  "modes": {
+    "add_note": "shadow",
+    "set_followup": "shadow",
+    "link_evidence": "shadow",
+    "request_transition": "shadow",
+    "draft_vendor_followup": "shadow",
+    "draft_admin_quote_approval": "shadow",
+    "link_ap_invoice": "shadow",
+    "escalate_to_human": "shadow",
+    "no_action": "shadow"
+  },
+  "max_cases_per_run": 40,
+  "max_tool_steps": 6,
+  "case_budget_tokens": 24000,
+  "followup_default_days": 3
+}

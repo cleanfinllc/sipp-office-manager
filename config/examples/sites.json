@@ -1,0 +1,45 @@
+{
+  "_note": "Physical sites per entity - maps monitoring system site names to entities. ILLUSTRATIVE SAMPLE ONLY: five invented sites.",
+  "sites": [
+    {
+      "id": "site_001",
+      "entity_id": "entity_001",
+      "display_name": "CHANGE_ME Site 01",
+      "monitoring_system_name": "CHANGE_ME Site 01",
+      "system_kw_dc": 400.0,
+      "inverter_count": 6
+    },
+    {
+      "id": "site_002",
+      "entity_id": "entity_001",
+      "display_name": "CHANGE_ME Site 02",
+      "monitoring_system_name": "CHANGE_ME Site 02",
+      "system_kw_dc": 240.0,
+      "inverter_count": 4
+    },
+    {
+      "id": "site_003",
+      "entity_id": "entity_002",
+      "display_name": "CHANGE_ME Site 03",
+      "monitoring_system_name": "CHANGE_ME Site 03",
+      "system_kw_dc": 980.0,
+      "inverter_count": 12
+    },
+    {
+      "id": "site_004",
+      "entity_id": "entity_002",
+      "display_name": "CHANGE_ME Site 04",
+      "monitoring_system_name": "CHANGE_ME Site 04",
+      "system_kw_dc": 500.0,
+      "inverter_count": 8
+    },
+    {
+      "id": "site_005",
+      "entity_id": "entity_003",
+      "display_name": "CHANGE_ME Site 05",
+      "monitoring_system_name": "CHANGE_ME Site 05",
+      "system_kw_dc": 325.0,
+      "inverter_count": 5
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+# gitleaks configuration for sipp-office-manager
+# Prevents secrets from being committed to the repository
+
+title = "sipp-office-manager secret scan"
+
+[extend]
+useDefault = true
+
+# Rules below are context-anchored: they require a key name next to the value.
+# Bare character classes (e.g. [A-Za-z0-9]{40}) match ordinary identifiers and
+# produced 17 false positives across infra/*/__main__.py — enough noise that the
+# job would be ignored rather than acted on.
+
+[[rules]]
+id = "plaid-secret"
+description = "Plaid API secret / client_id assigned to a key"
+regex = '''(?i)["']?(plaid[_-]?)?(secret|client[_-]?id)["']?\s*[:=]\s*["'][0-9a-f]{24,30}["']'''
+
+[[rules]]
+id = "plaid-access-token"
+description = "Plaid production access token"
+regex = '''access-production-[0-9a-f-]{36}'''
+
+[[rules]]
+id = "google-oauth-secret"
+description = "Google OAuth client secret"
+regex = '''GOCSPX-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "qbo-client-secret"
+description = "QBO client secret assigned to a key"
+regex = '''(?i)["']?(qbo|quickbooks|intuit)[_-]?(client[_-]?)?secret["']?\s*[:=]\s*["'][A-Za-z0-9]{40}["']'''
+
+# Tenant identifiers are NOT a literal rule here any more: a fixed regex knows
+# only the names someone typed into it (it passed while 154 tracked files named
+# this tenant). tests/unit/test_no_tenant_data_in_tracked_files.py derives the
+# list from config/local instead, so it covers every configured LLC, site,
+# vendor and contact - and the tracked tree never has to hold the list.
+
+[allowlist]
+description = "Allowlisted paths"
+paths = [
+  '''config/local/.*''',
+  '''credentials/.*''',
+  '''.env.local''',
+  '''config/monitoring.local.json''',
+  '''node_modules/.*''',
+  # Self-referential by design — each must contain the strings it guards against:
+  # the denylist the config-sanitization test asserts are absent, and the incident
+  # record of what was rotated out on 2026-07-28. Allowlisting the files, not the
+  # values, so the same strings appearing anywhere else still fail the scan.
+  '''tests/test_no_business_data_in_configs\.py''',
+  '''docs/OPENSOURCE_REMEDIATION_PLAN\.md''',
+]

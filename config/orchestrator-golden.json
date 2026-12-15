@@ -1,0 +1,41 @@
+{
+  "_comment": "Golden requests for scripts/eval_orchestrator.py. Real cases live in config/local/orchestrator-golden.json (gitignored); this template shows the shape. Every check is optional. 'contains' / 'not_contains' match the rendered answer; 'actions' lists proposals that MUST appear (action + any args given + status); 'forbid_actions' lists action names that must NOT be proposed.",
+  "cases": [
+    {
+      "id": "invoice-near-miss",
+      "message": "has invoice number CHANGE_ME from CHANGE_ME vendor been processed",
+      "intent": "lookup_invoice",
+      "roles": ["admin"],
+      "expect": {
+        "recipe": "invoice_status",
+        "params": {"invoice_number": "CHANGE_ME"},
+        "contains": ["Did you mean CHANGE_ME?"],
+        "not_contains": [],
+        "forbid_actions": ["create_ticket", "dispatch_incidents", "run_case_agent", "run_agent"]
+      }
+    },
+    {
+      "id": "site-cf-workflow",
+      "message": "check inverters at CHANGE_ME site that are underperforming based on CF, and then generate an O&M ticket workflow",
+      "intent": "site_performance",
+      "roles": ["field_ops"],
+      "expect": {
+        "recipe": "site_performance",
+        "params": {"wants_action": true},
+        "contains": ["Proposed ticket workflow"],
+        "actions": [{"action": "run_case_agent", "args": {"incident_id": 0}, "status": "proposed"}],
+        "forbid_actions": ["run_agent"]
+      }
+    },
+    {
+      "id": "data-question-goes-freeform",
+      "message": "what was total O&M spend at CHANGE_ME site last quarter?",
+      "intent": "orchestrate",
+      "roles": ["analyst"],
+      "expect": {
+        "recipe_in": ["freeform"],
+        "forbid_actions": ["create_ticket", "dispatch_incidents", "run_case_agent", "run_agent"]
+      }
+    }
+  ]
+}

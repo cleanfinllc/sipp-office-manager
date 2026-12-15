@@ -1,0 +1,68 @@
+{
+  "_note": "Entity (LLC/SPV) configuration - each legal entity with its business and financial parameters. ILLUSTRATIVE SAMPLE ONLY: three invented entities; every rate, size and assignment below is made up.",
+  "entities": [
+    {
+      "id": "entity_001",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "AZ",
+      "ppa_rate_per_kwh": 0.142,
+      "system_kw_dc": 640.0,
+      "cf_default_pct": 27.0,
+      "daylight_hours_default": 12.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_1",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_002",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "loan",
+      "region": "CO",
+      "ppa_rate_per_kwh": 0.118,
+      "system_kw_dc": 1480.0,
+      "cf_default_pct": 26.0,
+      "daylight_hours_default": 12.0,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_2",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    },
+    {
+      "id": "entity_003",
+      "legal_name": "CHANGE_ME Solar LLC",
+      "short_name": "CHANGE_ME",
+      "type": "spv",
+      "payment_type": "sale_leaseback",
+      "region": "NJ",
+      "ppa_rate_per_kwh": 0.096,
+      "system_kw_dc": 325.0,
+      "cf_default_pct": null,
+      "daylight_hours_default": 11.5,
+      "invoice_name_aliases": [
+        "CHANGE_ME Solar LLC",
+        "CHANGE_ME"
+      ],
+      "bank_id": "bank_1",
+      "control_account_number": "xCHANGEME",
+      "control_account_name": "CHANGE_ME Solar LLC — Control",
+      "operating_account_number": "xCHANGEME",
+      "operating_account_name": "CHANGE_ME Solar LLC — Operating"
+    }
+  ]
+}

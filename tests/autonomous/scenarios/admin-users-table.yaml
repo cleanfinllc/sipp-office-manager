@@ -1,0 +1,19 @@
+id: admin-users-table
+title: Admin — users table renders (read-only, no CRUD)
+risk: read_only
+tab: admin
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the admin tab
+- wait for the users table to render
+assertions:
+- the users table renders a row set or an explicit empty state
+- no user CRUD control is exercised (admin user CRUD requires a named per-scenario opt-in)
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/admin/users
+  expect_status: 200
+cleanup: none
+actions:
+- click: '[data-admin-sub="users"]'
+- wait_ms: 2000

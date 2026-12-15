@@ -1,0 +1,17 @@
+id: shell-portfolio-refilter
+title: Shell — portfolio #pf-select switches without error (stats are global by design)
+risk: read_only
+tab: shell
+steps:
+  - navigate to the dashboard root and dismiss the splash overlay
+  - open the overview tab and wait for #kpis to populate
+  - select a different portfolio in #pf-select
+  - wait for the panel to settle
+assertions:
+  - "the selector switches without a backend error"
+  - "note: /api/stats is global run history (history.get_stats(), no portfolio param) — the KPI strip is NOT expected to change; portfolio-scoped panels are the re-filter target"
+  - "no console errors other than the known-benign allowlist"
+telemetry:
+  - path: /api/stats
+    expect_status: 200
+cleanup: none

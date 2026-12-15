@@ -1,0 +1,14 @@
+{
+  "_note": "TEMPLATE. BESS asset roster for Storage Monitor. Each asset must also exist in om_db.storage_registry. Real assets live in config/local/bess.json.",
+  "assets": [
+    {
+      "project_co": "entity_001",
+      "oem": "Tesla",
+      "model": "Powerwall 2",
+      "nameplate_kw": 5.0,
+      "nameplate_kwh": 13.5,
+      "install_date": "2020-01-01",
+      "warranty_end": "2030-01-01"
+    }
+  ]
+}

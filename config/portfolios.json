@@ -1,0 +1,12 @@
+{
+  "_note": "Holding companies / portfolios. Membership is defined by entities.json portfolio_id (single source of truth) — do NOT list members here. Optional per portfolio: \"access\": \"restricted\" — only people granted a role ON that portfolio see it (a global role, a platform admin and the API key do not). Optional top-level \"home_portfolio\": the portfolio id that owns records naming no entity (the shared mailbox, a bill with no LLC); defaults to the only unrestricted portfolio.",
+  "portfolios": [
+    {
+      "id": "port_1",
+      "legal_name": "CHANGE_ME Holding LLC",
+      "short_name": "CHANGE_ME",
+      "type": "holding_company",
+      "asset_class": "commercial_solar"
+    }
+  ]
+}

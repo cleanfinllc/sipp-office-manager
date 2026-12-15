@@ -1,0 +1,21 @@
+{
+  "_comment": "Cost allocation rules for shared portfolio costs",
+  "rules": [
+    {
+      "source_cost_type": "shared_admin",
+      "method": "by_site_count",
+      "active": true
+    },
+    {
+      "source_cost_type": "portfolio_insurance",
+      "method": "by_kw",
+      "active": true
+    },
+    {
+      "source_cost_type": "mgmt_fee",
+      "method": "fixed_pct",
+      "weights": {"LLC_A": 0.6, "LLC_B": 0.4},
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+id: storage-sub-tabs
+title: Storage — all 4 [data-storage-sub] panels load
+risk: read_only
+tab: storage
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the storage tab
+- 'for each of daily, registry, scenarios, sizing: open the [data-storage-sub] sub-tab and wait for its
+  content'
+assertions:
+- every [data-storage-sub] panel leaves Loading…
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/storage/
+  expect_status: 200
+cleanup: none
+actions:
+- click: '[data-storage-sub="registry"]'
+- wait_ms: 1500
+- click: '[data-storage-sub="daily"]'
+- wait_ms: 1500

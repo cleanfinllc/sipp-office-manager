@@ -1,0 +1,5 @@
+{
+  "_comment": "Deploy profile: CLOUD (GCP). Cloud-eligible agents (cloud_run: true) execute as Cloud Run Jobs via Cloud Scheduler (Pulumi); any scheduler.py instance running alongside (e.g. legacy hybrid box) must skip them to avoid double-firing.",
+  "profile": "cloud",
+  "run_cloud_eligible_agents_locally": false
+}

@@ -1,0 +1,85 @@
+version: "3.9"
+name: sipp-office-manager-test
+
+# Test stack — PostgreSQL + Dashboard only, optimized for local testing.
+# Usage:
+#   cp .env.local.example .env.local   # edit GEMINI_API_KEY
+#   docker compose -f docker-compose.test.yml up --build -d
+#   python tests/seed-test-data.py      # load test data
+#   python tests/test_api_endpoints.py  # run API tests
+#   node tests/puppeteer/test-all.js    # run UI tests
+#   docker compose -f docker-compose.test.yml down -v
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ROOT_PASSWORD:-postgres_admin}
+      DB_PASSWORD: ${DB_PASSWORD:-sipp_local}
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+      # init-db.sh is the ONLY entrypoint script. The monolithic
+      # schema_postgres.sql is mounted OUTSIDE initdb.d: the official postgres
+      # entrypoint auto-runs every *.sql directly in initdb.d, which would apply
+      # the monolithic file to the `postgres` database — where pgvector is not
+      # enabled — and abort on the first vector(768) column, leaving a
+      # half-built volume that *looks* live. init-db.sh applies the per-DB split
+      # files itself, after enabling pgvector in each database, and falls back
+      # to /etc/postgres-init/schema_postgres.sql only when a split is missing.
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+      - ./db/schema_postgres.sql:/etc/postgres-init/schema_postgres.sql:ro
+      - ./db/schema:/docker-entrypoint-initdb.d/schema:ro
+    ports:
+      - "127.0.0.1:15434:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  dashboard:
+    build:
+      context: .
+      target: local-dashboard
+    image: sipp-test-dashboard
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+    env_file: .env.local
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: sipp_app
+      DB_PASSWORD: ${DB_PASSWORD:-sipp_local}
+      PORT: "5050"
+      DASHBOARD_REQUIRE_AUTH: "0"
+      DASHBOARD_API_KEY: "test-api-key-local"
+      DASHBOARD_SECRET_KEY: "test-secret-key-for-testing-only"
+    ports:
+      - "127.0.0.1:5050:5050"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5050/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  postgres_test_data:

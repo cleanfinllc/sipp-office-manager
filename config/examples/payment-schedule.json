@@ -1,0 +1,31 @@
+{
+  "_note": "Monthly lease/loan payment schedule due on the 25th of each month",
+  "payments": {
+    "2026-04": [
+      {
+        "entity_id": "entity_001",
+        "payment_type": "sale_leaseback",
+        "amount": 11500.0,
+        "payee": "LESSOR_A",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_002",
+        "payment_type": "loan",
+        "amount": 26400.0,
+        "payee": "LENDER_B",
+        "due_day": 25,
+        "notes": ""
+      },
+      {
+        "entity_id": "entity_003",
+        "payment_type": "sale_leaseback",
+        "amount": 6100.0,
+        "payee": "LESSOR_A",
+        "due_day": 25,
+        "notes": ""
+      }
+    ]
+  }
+}

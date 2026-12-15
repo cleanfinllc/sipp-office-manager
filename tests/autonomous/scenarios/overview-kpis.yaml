@@ -1,0 +1,15 @@
+id: overview-kpis
+title: Overview — #kpis populates with real numbers
+risk: read_only
+tab: overview
+steps:
+  - navigate to the dashboard root and dismiss the splash overlay
+  - open the overview tab
+  - wait until #kpis stops showing its loading state
+assertions:
+  - "#kpis contains populated values (not placeholders or NaN)"
+  - "no console errors other than the known-benign allowlist"
+telemetry:
+  - path: /api/stats
+    expect_status: 200
+cleanup: none

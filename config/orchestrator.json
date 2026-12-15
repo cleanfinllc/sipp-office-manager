@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "default_mode": "propose",
+  "modes": {
+    "create_ticket": "propose",
+    "dispatch_incidents": "propose",
+    "run_case_agent": "propose",
+    "run_agent": "propose"
+  },
+  "max_tool_steps": 5,
+  "mail_days": 180,
+  "mail_purposes": ["ap"],
+  "stall_days": 14,
+  "context_turns": 3
+}

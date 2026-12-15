@@ -1,0 +1,70 @@
+{
+  "_note": "O&M vendor contacts and site assignments — ILLUSTRATIVE SAMPLE ONLY. Every company, contact and phone below is fictional. Real vendor details are third-party PII and belong in config/local/vendors.json (gitignored), never here.",
+  "_site_assignments_note": "site_assignments accepts either (a) individual site_id values, or (b) an entity_id to cover all sites in that LLC. Mix and match is fine. Leave empty [] if vendor is portfolio-wide or not a field dispatch vendor.",
+  "_phone_note": "Sample numbers use the 555-01xx range, reserved for fictional use.",
+  "vendors": [
+    {
+      "id": "vendor_001",
+      "company_name": "Example Electric Services",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0101",
+      "specialty": "Electrical/Equipment",
+      "site_ids": [],
+      "entity_ids": [
+        "entity_001",
+        "entity_002",
+        "entity_003"
+      ],
+      "primary_for_entity_ids": [
+        "entity_002"
+      ]
+    },
+    {
+      "id": "vendor_002",
+      "company_name": "Example Solar O&M",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0102",
+      "specialty": "O&M/Service",
+      "site_ids": [],
+      "entity_ids": [
+        "entity_001",
+        "entity_003"
+      ],
+      "primary_for_entity_ids": [
+        "entity_001",
+        "entity_003"
+      ]
+    },
+    {
+      "id": "vendor_003",
+      "company_name": "Example Panel Washing Co",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0103",
+      "specialty": "Panel Washing",
+      "site_ids": [
+        "site_003",
+        "site_004"
+      ],
+      "entity_ids": [],
+      "primary_for_entity_ids": []
+    },
+    {
+      "id": "vendor_004",
+      "company_name": "Example Landscaping",
+      "contact_name": "Sample Contact",
+      "dispatch_email": "CHANGE_ME@example.com",
+      "phone": "555-0104",
+      "specialty": "Vegetation/Pest Control",
+      "site_ids": [
+        "site_001"
+      ],
+      "entity_ids": [
+        "entity_002"
+      ],
+      "primary_for_entity_ids": []
+    }
+  ]
+}

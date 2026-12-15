@@ -1,0 +1,18 @@
+id: finance-dscr
+title: Capital & Finance — DSCR sub-tab renders schedules
+risk: read_only
+tab: finance
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the finance tab, then the dscr sub-tab
+- wait for the DSCR schedule content to render
+assertions:
+- the DSCR panel renders a schedule or an explicit empty state
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/finance/dscr
+  expect_status: 200
+cleanup: none
+actions:
+- click: '[data-fin-sub="dscr"]'
+- wait_ms: 2000

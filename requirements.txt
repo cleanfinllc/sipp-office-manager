@@ -1,0 +1,140 @@
+# Core dependencies
+psycopg2-binary>=2.9.9
+google-cloud-storage>=2.18.0
+
+# Flask and dashboard
+flask>=3.0.0
+flask-cors>=4.0.0
+flask-login>=0.6.3
+flask-dance>=7.0.0
+# Transitive (Flask), pinned for CVE-2026-102598 — fixed in 3.1.9.
+werkzeug>=3.1.9,<4
+gunicorn>=21.2.0
+
+# Gmail and Google APIs
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.1.0
+# Transitive (requests-oauthlib, Flask-Dance), pinned for CVE-2026-49265
+# (fixed in 4.0.0) and CVE-2026-49272 (fixed in 4.0.1). Flask-Dance carries
+# the dashboard's Google sign-in.
+oauthlib>=4.0.1,<5
+google-auth-httplib2>=0.2.0
+
+# QuickBooks Online
+intuit-oauth>=0.1.0
+python-quickbooks>=0.9.0
+
+# Plaid
+plaid-python>=8.0.0
+
+# Email handling
+beautifulsoup4>=4.12.0
+# CSS selector engine under bs4. Floor set 2026-11-12 for CVE-2026-126190
+# (fixed in 4.0.0); 4.x needs Python >=3.11.5 and the image runs 3.11.9.
+soupsieve>=4.0.1
+lxml>=4.9.0
+
+# PDF processing
+pdfplumber>=0.10.0
+PyMuPDF>=1.23.0
+
+# Fuzzy matching (AP checker vendor routing)
+rapidfuzz>=3.0.0
+
+# OCR (for file renamer). Both wrap SYSTEM binaries that the wheels do not
+# carry: pytesseract shells out to `tesseract`, pdf2image to poppler's
+# `pdftoppm`. The Dockerfile's `agents` stage installs tesseract-ocr and
+# poppler-utils for exactly these two, and
+# tests/unit/test_ocr_binaries_in_image.py pins the pairing — a pip install
+# without the binary imports cleanly and fails at the first call.
+pytesseract>=0.3.10
+pdf2image>=1.16.0
+# Pillow 13.0.0 fixes eight CVE-2026-1123xx/1128xx advisories against 12.3.0
+# (pip-audit, 2026-10-20); nothing here imports PIL directly (pdf2image /
+# pytesseract do). certifi is transitive (requests) but the containers trust
+# ITS bundle (CLAUDE.md "Container TLS Trusts certifi"), so pin the floor that
+# clears GHSA-6q48-6c7w-9gw2.
+Pillow>=13.0.0
+certifi>=2026.10.19
+# Advisory floors (pip-audit, 2026-11-02): transitive deps with fresh CVEs. The
+# resolver would otherwise keep serving the vulnerable builds; these only raise
+# the minimum to the first fixed release.
+opentelemetry-api>=1.45.1
+authlib>=1.9.1
+langgraph-sdk>=0.4.6
+joserfc>=1.7.6
+dnspython>=2.9.0
+msgpack>=1.2.3
+pyasn1>=0.6.5
+filelock>=4.2.1
+fastmcp>=3.4.10
+
+# Database
+alembic>=1.13.0
+duckdb>=0.10.0
+pgvector>=0.3.0
+
+# Web scraping (cash management bank balance scraping)
+playwright>=1.40.0
+
+flask-limiter>=3.5.0
+flask-wtf>=1.3.0
+structlog>=24.4.0
+
+# Testing
+pytest>=8.0.0
+pytest-flask>=1.3.0
+pytest-playwright>=0.5.0
+
+# GCP Secret Manager (for cloud deployments)
+google-cloud-secret-manager>=2.20.0
+
+# Gemini LLM (office manager AI engine)
+google-genai>=1.0.0
+litellm>=1.102.2
+s3fs>=2024.2.0
+boto3>=1.34.0
+
+# AlsoEnergy MCP tool-use via LangGraph ReAct agent (orchestrator AE-live chat path)
+langchain-google-genai>=2.0.0
+langchain-mcp-adapters>=0.1.0
+fastmcp>=3.0
+langgraph>=0.2.0
+
+# Excel / data processing (invoicing agent)
+openpyxl>=3.1.0
+pandas>=2.0.0
+
+# Geo clustering (DBSCAN haversine for inverter matrix)
+scikit-learn>=1.3.0
+geopy>=2.4.0
+
+# Scheduler (local mode)
+apscheduler>=3.10.0
+
+# Azure runtime (Key Vault secrets provider + mcp_oauth token write-back).
+# These are RUNTIME deps — infra/azure/requirements.txt (pulumi-azure-native)
+# is deployer-side only and never reaches the image. Without these two,
+# AzureSecretsProvider raises ImportError inside every Azure container and the
+# mcp_oauth Key Vault write-back silently drops every refreshed token.
+azure-identity>=1.17.0
+azure-keyvault-secrets>=4.8.0
+
+# Utilities
+# python-dotenv>=1.2 keeps the resolver off the older litellm builds that strict-pin
+# dotenv==1.0.1 (which conflicts with fastmcp 3.x's dotenv>=1.2). Verified resolve:
+# litellm 1.88.0 + python-dotenv 1.2.2 + fastmcp 3.4.2 (pip check clean in-image).
+python-dotenv>=1.2.0
+pydantic>=2.5.0
+requests>=2.31.0
+aiohttp>=3.12.0  # client middlewares (AlsoEnergy 429 retry)
+reportlab>=4.0.0
+
+# AI prompts as tracked config (core/prompts.py): YAML front matter + a
+# sandboxed Jinja2 body. Both were transitive (flask, google libs); pinned
+# explicitly now that runtime code imports them directly.
+pyyaml>=6.0
+jinja2>=3.1
+
+# Transitive (email-validator). Floor for CVE-2026-128089 (fixed in 2.9.2).
+dnspython>=2.9.2

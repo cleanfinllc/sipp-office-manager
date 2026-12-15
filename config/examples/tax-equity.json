@@ -1,0 +1,18 @@
+{
+  "_comment": "EXAMPLE — Tax equity partnership flip. Copy to ../tax-equity.json and fill in.",
+  "partnerships": [
+    {
+      "id": "te_flip_001",
+      "name": "Fund I Partnership",
+      "investor": "Tax Equity Investor LLC",
+      "flip_date": "2031-06-30",
+      "investor_share_pct": 0.99,
+      "developer_share_pct": 0.01,
+      "post_flip_investor_pct": 0.05,
+      "post_flip_developer_pct": 0.95,
+      "commitment": 10000000.00,
+      "itc_pct": 0.30,
+      "macrs_years": 5
+    }
+  ]
+}

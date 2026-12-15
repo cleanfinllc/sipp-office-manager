@@ -1,0 +1,5 @@
+{
+  "_comment": "Deploy profile: LOCAL \u2014 a tenant with no cloud deployment, where Docker compose is the production runtime. Selected by DEPLOY_PROFILE env (default: local). The scheduler runs every scheduled agent and every platform job locally \u2014 per-agent cloud_run in office-config.json is ELIGIBILITY metadata for cloud deployments, not a local switch. A tenant on GCP (e.g. since the W5 cutover) runs compose under DEPLOY_PROFILE=cloud instead, which keeps only cloud_run: false agents locally.",
+  "profile": "local",
+  "run_cloud_eligible_agents_locally": true
+}

@@ -1,0 +1,11 @@
+# Development-only tools — NOT installed in the Docker images.
+# pip install -r requirements-dev.txt --break-system-packages
+#
+# ruff is BOUNDED ON PURPOSE. Its DEFAULT rule set widened in 0.16 (measured
+# 2026-09-24: `ruff check .` went clean -> 2810 findings on unchanged code, from
+# rules this repo never selected). pyproject.toml now states its `select`
+# explicitly, and this range is what `ruff check .` was verified clean against.
+ruff>=0.15,<0.17  # linter — `ruff check .` (config in pyproject.toml)
+pytest>=8.0
+pytest-playwright # dashboard UI suite (tests/test_dashboard_ui.py)
+snakeviz          # view .prof files from the profiler framework (logs/profile/)

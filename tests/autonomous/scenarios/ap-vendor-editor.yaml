@@ -1,0 +1,20 @@
+id: ap-vendor-editor
+title: AP Tools — vendor-map editor renders its mapping table
+risk: read_only
+tab: ap
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the AP Tools tab, then the Vendor Editor sub-tab
+- wait for the vendor mapping table to render
+assertions:
+- the vendor map renders a row set or an explicit empty state
+- '#ap-action-error is empty'
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/ap/vendor-map
+  expect_status: 200
+  note: 'measured from browser capture 2026-08-19: was /api/ap/vendors — the page calls /api/ap/vendor-map'
+cleanup: none
+actions:
+- click: '[data-ap-sub="vendor-editor"]'
+- wait_ms: 2000

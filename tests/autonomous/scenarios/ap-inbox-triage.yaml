@@ -1,0 +1,22 @@
+id: ap-inbox-triage
+title: AP Tools → Inbox Triage renders without a backend error
+risk: read_only
+tab: ap
+steps:
+- navigate to the dashboard root and dismiss the splash overlay
+- open the "AP Tools" tab
+- open the "Inbox Triage" sub-tab
+- wait until
+assertions:
+- '#triage-accordion contains at least one group, or an explicit empty-state message'
+- '#ap-action-error is empty'
+- no console errors other than the known-benign allowlist
+telemetry:
+- path: /api/ap/inbox-triage
+  expect_status: 200
+  note: cold first call after a revision rollout walks Drive uncached and can time out — retry once before
+    recording a finding
+cleanup: none
+actions:
+- click: '[data-ap-sub="inbox-triage"]'
+- wait_ms: 3000

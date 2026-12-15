@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# pre-push — the FULL local CI, run by git before anything leaves this machine.
+#
+# WHY: this is the job the GitHub `CI` workflow used to do, minus the bill. It
+# runs before the push rather than after the pull request, so a broken branch
+# never reaches the remote in the first place.
+#
+# Installed by scripts/install-git-hooks.sh.
+#   Bypass once:  git push --no-verify
+#   Bypass this session:  export SKIP_LOCAL_CI=1
+set -uo pipefail
+
+REPO_DIR="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$REPO_DIR" || exit 0
+
+if [[ "${SKIP_LOCAL_CI:-}" == "1" ]]; then
+  echo "pre-push: SKIP_LOCAL_CI=1 — local CI skipped"
+  exit 0
+fi
+
+# git hands the hook one line per ref on stdin:
+#     <local ref> <local sha> <remote ref> <remote sha>
+# An all-zero LOCAL sha means that ref is being DELETED, so no code is leaving
+# this machine and there is nothing for the suite to validate. Without this
+# guard `git push origin --delete <branch>` ran all eight phases for nothing —
+# measured while cleaning up five merged branches on 2026-09-24, ~25s each.
+ZERO="0000000000000000000000000000000000000000"
+pushing_commits=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [[ -z "${local_sha:-}" ]] && continue
+  [[ "$local_sha" == "$ZERO" ]] && continue
+  pushing_commits=1
+done
+
+if [[ "$pushing_commits" -eq 0 ]]; then
+  echo "pre-push: no commits to push (deletion or no-op) — local CI skipped"
+  exit 0
+fi
+
+echo "pre-push: running local CI (bypass with 'git push --no-verify')"
+exec bash "$REPO_DIR/scripts/local-ci.sh"

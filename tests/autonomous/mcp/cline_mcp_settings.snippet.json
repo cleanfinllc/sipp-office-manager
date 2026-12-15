@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--browser=chromium", "--isolated",
+               "--caps=testing,network,devtools",
+               "--config=tests/autonomous/mcp/playwright.config.json",
+               "--output-dir=tests/autonomous/artifacts", "--save-session"]
+    }
+  }
+}

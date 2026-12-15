@@ -1,0 +1,15 @@
+id: shell-nav-all-tabs
+title: Shell — navigation across every [data-tab] panel renders
+risk: read_only
+tab: shell
+steps:
+  - navigate to the dashboard root and dismiss the splash overlay
+  - "for each of the 15 [data-tab] panels (overview, om-console, om-field, ap-tools, ar-tools, billing, cash-mgmt, contracts, entity-calendar, finance, storage, performance, inverters, infra-check, admin): switch to it and wait for its content container to leave its loading state"
+assertions:
+  - "every tab switch leaves the panel content rendered (no stuck Loading… state)"
+  - "no console errors other than the known-benign allowlist"
+telemetry:
+  - path: /api/stats
+    expect_status: 200
+    note: switchTab() pushes no history — only /, /login and /run/<id> are navigable URLs
+cleanup: none
