@@ -1373,7 +1373,7 @@ async def fetch_hourly_cf(
     rated_fallback=None,
 ) -> tuple[list[dict], dict[int, list], float]:
     """
-    Auth → hardware discovery → 3-timezone BinHour calls.
+    Auth → hardware discovery → one BinHour call per site timezone.
 
     ``rated_fallback(inverter_dict) -> kW | None`` supplies a nameplate (the
     registry's) for an inverter whose API config carried none; without a divisor

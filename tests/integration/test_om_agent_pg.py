@@ -551,7 +551,10 @@ def test_a_disabled_agent_keeps_the_follow_up_date_and_closes_the_queued_row(see
     conn, incident_id = seeded
     db = CompatibleConnection(conn)
     with conn.cursor() as cur:
-        cur.execute("UPDATE incident_tracker SET follow_up_at = CURRENT_DATE "
+        # Yesterday, not CURRENT_DATE: the database's day is UTC and the poll's
+        # "today" is the host's, so from 16:00 Pacific the database's today was
+        # the poll's tomorrow and the timer was not due.
+        cur.execute("UPDATE incident_tracker SET follow_up_at = CURRENT_DATE - 1 "
                     "WHERE incident_id = %s", (incident_id,))
     executor.queue_run(db, incident_id=incident_id, trigger="manual", trigger_key="off-1")
     conn.commit()

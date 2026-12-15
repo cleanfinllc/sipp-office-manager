@@ -330,10 +330,19 @@ def test_trueup_reports_kwh_not_mislabeled_usd(client, auth_headers, seeded_true
 @pytest.fixture
 def seeded_two_portfolio_pm_and_tariffs(flask_app):
     """One pm_schedule row and one tariff_schedule row each for two distinct
-    project_cos, so a portfolio-scoped caller's view can be checked for leakage."""
+    project_cos, so a portfolio-scoped caller's view can be checked for leakage.
+
+    Both are REGISTERED entities (site_registry). A name that is no registered
+    entity is nobody's, and such a row belongs to the home portfolio
+    (scope._is_unowned), which this test's full-access caller holds: with
+    unregistered names the second row was visible by design and the test
+    reported a leak that was not one."""
+    from dashboard import scope
     from db.connection import get_connection
     llc_a, llc_b = f"{SENT}_A", f"{SENT}_B"
     with get_connection("om") as c:
+        c.execute("DELETE FROM site_registry WHERE project_co IN (%s, %s)", (llc_a, llc_b))
+        c.execute("INSERT INTO site_registry (project_co) VALUES (%s), (%s)", (llc_a, llc_b))
         c.execute(
             "INSERT INTO pm_schedule (project_co, task_name, frequency, next_due, completed) "
             "VALUES (%s, 'Inspection A', 'annual', %s, FALSE)", (llc_a, TODAY),
@@ -350,10 +359,13 @@ def seeded_two_portfolio_pm_and_tariffs(flask_app):
             "INSERT INTO tariff_schedule (project_co, utility, effective_date) "
             "VALUES (%s, 'Utility B', %s)", (llc_b, TODAY),
         )
+    scope._OWNER_CACHE["ts"] = 0.0          # the owner map is cached for 60 s
     yield {"llc_a": llc_a, "llc_b": llc_b}
     with get_connection("om") as c:
         c.execute("DELETE FROM pm_schedule WHERE project_co IN (%s, %s)", (llc_a, llc_b))
         c.execute("DELETE FROM tariff_schedule WHERE project_co IN (%s, %s)", (llc_a, llc_b))
+        c.execute("DELETE FROM site_registry WHERE project_co IN (%s, %s)", (llc_a, llc_b))
+    scope._OWNER_CACHE["ts"] = 0.0
 
 
 @pytest.mark.parametrize("route,key,site_field", [

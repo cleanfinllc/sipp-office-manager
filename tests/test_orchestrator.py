@@ -356,7 +356,7 @@ class TestRealDBQueries:
                                  (e["legal_name"],))
                 conn.commit()
 
-    def test_T13_site_registry_has_exactly_8_llcs(self, tenant_entities):
+    def test_T13_site_registry_holds_every_configured_llc(self, tenant_entities):
         """site_registry's LLC filter must yield exactly the configured LLC SPVs.
 
         The count comes from entities.json, not a literal, so this holds for a
