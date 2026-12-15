@@ -35,7 +35,14 @@ try:
     _ROOT = Path(__file__).parent.parent
     from tests.target import current_target as _current_target
     if _current_target() == "local":
+        _test_db_port = _os.environ.get("SIPP_TEST_DB_PORT", "")
         load_dotenv(str(_ROOT / ".env.local.test"), override=True)
+        # .env.local.test pins DB_PORT, and override=True makes it win over the
+        # shell. SIPP_TEST_DB_PORT (the switch tests/integration already
+        # honours) names another stack, e.g. the throwaway one on 15434 while
+        # a populated database with a different password answers on 15433.
+        if _test_db_port:
+            _os.environ["DB_PORT"] = _test_db_port
 
     # .env.local.test ships a placeholder GEMINI_API_KEY so mocked tests never
     # spend credits, but it must not mask a real key — the LLM-dependent tests

@@ -465,6 +465,10 @@ docker compose -f docker-compose.test.yml up -d --build   # then republish pg on
 python3 -m pytest tests/integration/ -v
 python3 tests/test_api_endpoints.py                        # standalone script, not pytest
 python3 -m pytest tests/test_orchestrator.py tests/test_orchestrator_routing.py -v
+# .env.local.test pins DB_PORT=15433 with the TEST stack's password. When the
+# local DR copy is what answers on 15433 the six database tests fail to log in;
+# leave it running and name the throwaway stack instead:
+#   SIPP_TEST_DB_PORT=15434 python3 -m pytest tests/test_orchestrator.py tests/test_orchestrator_routing.py -v
 
 # Browser E2E
 HEADLESS=true node tests/puppeteer/test-all.js             # needs: cd tests/puppeteer && npm install
